@@ -1,7 +1,7 @@
 {
-  "name": "CyberRelay RTOS",
-  "short_name": "CyberRelay",
-  "description": "ESP8266 RTOS EV Charger & Smart Relay Controller",
+  "name": "AetherGrid RTOS",
+  "short_name": "AetherGrid",
+  "description": "ESP8266 RTOS EV Charger, 1KL Water Tank, Motion Light & Cloud Hub",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",

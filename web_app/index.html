@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#08090c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CyberRelay">
+  <meta name="apple-mobile-web-app-title" content="AetherGrid">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>CYBER-RELAY RTOS // Smart IoT &amp; Firebase Control</title>
+  <title>AetherGrid RTOS // Smart EV, 1KL Tank &amp; Cloud Hub</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -1025,6 +1025,12 @@
               </div>
               <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
                 Mode: Wired Ultrasonic (D6 TRIG / D7 ECHO) • Motor (Relay 3 / D5): OFF
+              </div>
+              <div class="quick-power-strip" style="margin-top:8px;">
+                <div class="qp-pill"><span>SENSOR DIST</span><strong id="wtDistanceCm">60.0 cm</strong></div>
+                <div class="qp-pill"><span>WATER DEPTH</span><strong id="wtWaterDepthCm">60.0 / 120 cm</strong></div>
+                <div class="qp-pill"><span>1KL VOLUME</span><strong id="wtVolumeLiters">500 / 1000 L</strong></div>
+                <div class="qp-pill"><span>SENSOR LINK</span><strong id="wtSensorLink">Wired D6/D7</strong></div>
               </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
@@ -3056,7 +3062,7 @@
       <div class="modal-header">
         <div class="auth-icon-badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8;">📲</div>
         <div>
-          <h3>Install CyberRelay App</h3>
+          <h3>Install AetherGrid App</h3>
           <p class="modal-subtitle">iPhone (.ipa / 1-Tap Web App) &amp; Android (.apk)</p>
         </div>
         <button class="close-btn" type="button" onclick="App.closeInstallModal()">✕</button>

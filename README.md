@@ -1,4 +1,4 @@
-# CYBER-RELAY RTOS // ESP8266 EV Relay Management & Dual Cloud Hub
+# AETHERGRID RTOS // ESP8266 EV, 1KL Water Tank & Smart Hub (formerly CyberRelay-RTOS)
 
 [![Platform: ESP8266](https://img.shields.io/badge/Platform-ESP8266-red.svg)](https://espressif.com/)
 [![Android App](https://img.shields.io/badge/Android-Native%20APK%20(Signed%20%26%20Aligned)-green.svg)](#-android-application--crash-fixes)

@@ -110,7 +110,7 @@ def run(cmd_args, cwd=None, ignore_error=False):
 
 def main():
     print("=" * 72)
-    print("      CYBER-RELAY RTOS // ROBUST ANDROID APK BUILDER")
+    print("      AETHERGRID RTOS // ROBUST ANDROID APK BUILDER")
     print("=" * 72)
 
     classes_out = os.path.join(INTERMEDIATE, "classes")
@@ -232,7 +232,7 @@ def main():
 
     # Copy output APKs to destination paths
     dest_debug = os.path.join(OUT_DIR, "app-debug.apk")
-    dest_root = os.path.join(ROOT, "CyberRelay-RTOS.apk")
+    dest_root = os.path.join(ROOT, "AetherGrid-RTOS.apk")
     dest_root_debug = os.path.join(ROOT, "app-debug.apk")
 
     shutil.copy2(aligned_apk, dest_debug)

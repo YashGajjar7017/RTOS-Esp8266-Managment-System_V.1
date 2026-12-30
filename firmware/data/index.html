@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#08090c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CyberRelay">
+  <meta name="apple-mobile-web-app-title" content="AetherGrid">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>CYBER-RELAY RTOS // Smart IoT &amp; Firebase Control</title>
+  <title>AetherGrid RTOS // Smart EV, 1KL Tank &amp; Cloud Hub</title>
   <style>
 /* CYBER-RELAY RTOS // Classic Glassy Prism Obsidian Design System (v4.1.9 Build #9 • 2026-12-14 17:55) */
 :root {
@@ -5037,16 +5037,18 @@ body.theme-liquid-glass .ambient-glow {
 body.theme-liquid-glass .glass-card,
 body.theme-liquid-glass .app-sidebar,
 body.theme-liquid-glass .modal-card {
-  background: rgba(15, 23, 42, 0.84) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(186, 230, 253, 0.28) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+  background: linear-gradient(155deg, rgba(22, 32, 52, 0.62), rgba(12, 18, 32, 0.52)) !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
 }
 
 body.theme-liquid-glass .main-top-bar {
-  background: rgba(10, 16, 28, 0.88) !important;
-  border-bottom: 1px solid rgba(186, 230, 253, 0.26) !important;
+  background: rgba(12, 18, 32, 0.62) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
 body.theme-liquid-glass .hw-tile,
@@ -6215,27 +6217,27 @@ body.theme-apple-liquid-white .glass-card,
 body.theme-apple-liquid-white .login-card,
 body.theme-apple-liquid-white .app-sidebar,
 body.theme-apple-liquid-white .modal-card {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(248, 250, 252, 0.68)) !important;
-  backdrop-filter: blur(26px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
-  outline: 1px solid rgba(15, 23, 42, 0.10) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.62), rgba(241, 245, 249, 0.46)) !important;
+  backdrop-filter: blur(32px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  outline: 1px solid rgba(15, 23, 42, 0.08) !important;
   box-shadow:
-    0 14px 36px rgba(15, 23, 42, 0.08),
-    0 2px 8px rgba(15, 23, 42, 0.04),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(148, 163, 184, 0.18) !important;
+    0 16px 40px rgba(15, 23, 42, 0.08),
+    0 2px 10px rgba(15, 23, 42, 0.04),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(148, 163, 184, 0.14) !important;
   color: #0f172a !important;
 }
 
 body.theme-apple-liquid-white .main-top-bar,
 body.theme-apple-liquid-white .sidebar-header,
 body.theme-apple-liquid-white .modal-header {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(248, 250, 252, 0.76)) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.11) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(248, 250, 252, 0.54)) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
   color: #0f172a !important;
 }
 
@@ -7394,6 +7396,12 @@ body.theme-apple-liquid-white .ap-serial-pre {
               </div>
               <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
                 Mode: Wired Ultrasonic (D6 TRIG / D7 ECHO) • Motor (Relay 3 / D5): OFF
+              </div>
+              <div class="quick-power-strip" style="margin-top:8px;">
+                <div class="qp-pill"><span>SENSOR DIST</span><strong id="wtDistanceCm">60.0 cm</strong></div>
+                <div class="qp-pill"><span>WATER DEPTH</span><strong id="wtWaterDepthCm">60.0 / 120 cm</strong></div>
+                <div class="qp-pill"><span>1KL VOLUME</span><strong id="wtVolumeLiters">500 / 1000 L</strong></div>
+                <div class="qp-pill"><span>SENSOR LINK</span><strong id="wtSensorLink">Wired D6/D7</strong></div>
               </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
@@ -9425,7 +9433,7 @@ body.theme-apple-liquid-white .ap-serial-pre {
       <div class="modal-header">
         <div class="auth-icon-badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8;">📲</div>
         <div>
-          <h3>Install CyberRelay App</h3>
+          <h3>Install AetherGrid App</h3>
           <p class="modal-subtitle">iPhone (.ipa / 1-Tap Web App) &amp; Android (.apk)</p>
         </div>
         <button class="close-btn" type="button" onclick="App.closeInstallModal()">✕</button>
@@ -10310,7 +10318,7 @@ const App = (() => {
 
     // Load Theme preference (default Obsidian Amber untouched, plus Liquid Glass / Ola Neon / Midnight Violet)
     try {
-      const savedTheme = localStorage.getItem('cyberrelay_theme') || 'default';
+      const savedTheme = localStorage.getItem('cyberrelay_theme') || 'apple-liquid-white';
       applyTheme(savedTheme);
     } catch (e) { }
 
@@ -18118,6 +18126,20 @@ const App = (() => {
     if (lbl) lbl.textContent = mode === 'wireless' ? '📡 Wireless Slave ESP' : '🔌 Wired Ultrasonic (D6/D7)';
     if (lBadge) lBadge.textContent = `${liters} / ${Math.round(cap)} L (${Math.round(pct)}%)`;
     if (bar) bar.style.width = `${pct}%`;
+
+    const distCm = parseFloat(wt.distanceCm !== undefined ? wt.distanceCm : 60.0);
+    const tankH = parseFloat(wt.tankHeightCm !== undefined ? wt.tankHeightCm : 120.0);
+    const depthCm = Math.max(0, tankH - distCm);
+    const elDist = document.getElementById('wtDistanceCm');
+    const elDepth = document.getElementById('wtWaterDepthCm');
+    const elVol = document.getElementById('wtVolumeLiters');
+    const elLink = document.getElementById('wtSensorLink');
+    if (elDist) elDist.textContent = `${distCm.toFixed(1)} cm`;
+    if (elDepth) elDepth.textContent = `${depthCm.toFixed(1)} / ${Math.round(tankH)} cm`;
+    if (elVol) elVol.textContent = `${liters} / ${Math.round(cap)} L`;
+    if (elLink) elLink.textContent = mode === 'wireless'
+      ? (wt.slaveOnline ? `Slave (${wt.slaveRssi || -65} dBm)` : 'Slave Offline')
+      : 'Wired D6/D7';
     if (sub) {
       const slaveTxt = mode === 'wireless'
         ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || -65} dBm)` : 'Waiting for Wireless Slave ESP...')

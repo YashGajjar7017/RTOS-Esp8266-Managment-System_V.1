@@ -2683,11 +2683,18 @@ String StateManager::getCloudStatusJson(bool includeUsers) {
   doc["sevenHourAvailableToday"] = is7hAvailableToday();
   JsonObject wtObj = doc.createNestedObject("waterTank");
   wtObj["mode"] = (_waterMode == 1) ? "wireless" : "wired";
+  wtObj["distanceCm"] = serialized(String(_waterDistanceCm, 1));
+  wtObj["tankHeightCm"] = serialized(String(_waterTankHeightCm, 0));
   wtObj["percent"] = serialized(String(_waterPercent, 1));
   wtObj["liters"] = serialized(String(_waterLiters, 0));
+  wtObj["capacityLiters"] = serialized(String(_waterTankCapacityL, 0));
   wtObj["status"] = getWaterStatusStr();
   wtObj["motorOn"] = isWaterMotorOn();
+  wtObj["autoPump"] = _waterAutoPump;
+  wtObj["lowPct"] = _waterLowPct;
+  wtObj["highPct"] = _waterHighPct;
   wtObj["slaveOnline"] = isWaterSlaveOnline();
+  wtObj["slaveRssi"] = _waterSlaveRssi;
 
   JsonObject mlObj = doc.createNestedObject("motionLight");
   mlObj["motionDetected"] = _motionDetected;

@@ -73,14 +73,14 @@
 #define ENABLE_LOCKDOWN_COOLDOWN  true     // Sunday-to-Sunday cooldown active (Mon-Sat blue countdown until Sunday 00:00)
 #define ENABLE_FIREBASE_BEARSSL   false    // Keep false so binary stays <460KB for wireless OTA; MQTT+ntfy run BearSSL-free
 
-#define OTA_HOSTNAME              "AetherVolt-8266-OTA"
+#define OTA_HOSTNAME              "AetherGrid-8266-OTA"
 #define OTA_PASSWORD              ""       // Optional password for ArduinoOTA wireless flashing
 #define ENABLE_OTA_SERVER         false    // Main firmware runs lean without OTA; use ota_updater_firmware when flashing OTA
 #define OTA_PORT                  500      // Dedicated OTA Updater HTTP Port (:500)
 #define ARDUINO_OTA_PORT          8266     // Dedicated ArduinoIDE OTA Port (avoids TCP 500 port collision)
 #define OTA_PORT_500_DEFAULT      true     // Default state persisted in Flash (/settings.json)
 #define EEPROM_BACKUP_MAGIC       0xA7E95306UL // Dedicated EEPROM (0x3FB000) NV partition signature
-#define DEVICE_NAME               "CoreRTOS-Node-8266"
+#define DEVICE_NAME               "AetherGrid-Node-8266"
 #define WIFI_RANGE_MIN_LEVEL      1        // Level 1 = ~7.5 dBm (Low Local AP Area, Router Channel Safe)
 #define WIFI_RANGE_MAX_LEVEL      10       // Level 10 = 20.5 dBm (Maximum Range)
 #define WIFI_RANGE_DEFAULT_LEVEL  2        // Default custom level 2 (9.0 dBm)

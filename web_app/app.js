@@ -749,7 +749,7 @@ const App = (() => {
 
     // Load Theme preference (default Obsidian Amber untouched, plus Liquid Glass / Ola Neon / Midnight Violet)
     try {
-      const savedTheme = localStorage.getItem('cyberrelay_theme') || 'default';
+      const savedTheme = localStorage.getItem('cyberrelay_theme') || 'apple-liquid-white';
       applyTheme(savedTheme);
     } catch (e) { }
 
@@ -8557,6 +8557,20 @@ const App = (() => {
     if (lbl) lbl.textContent = mode === 'wireless' ? '📡 Wireless Slave ESP' : '🔌 Wired Ultrasonic (D6/D7)';
     if (lBadge) lBadge.textContent = `${liters} / ${Math.round(cap)} L (${Math.round(pct)}%)`;
     if (bar) bar.style.width = `${pct}%`;
+
+    const distCm = parseFloat(wt.distanceCm !== undefined ? wt.distanceCm : 60.0);
+    const tankH = parseFloat(wt.tankHeightCm !== undefined ? wt.tankHeightCm : 120.0);
+    const depthCm = Math.max(0, tankH - distCm);
+    const elDist = document.getElementById('wtDistanceCm');
+    const elDepth = document.getElementById('wtWaterDepthCm');
+    const elVol = document.getElementById('wtVolumeLiters');
+    const elLink = document.getElementById('wtSensorLink');
+    if (elDist) elDist.textContent = `${distCm.toFixed(1)} cm`;
+    if (elDepth) elDepth.textContent = `${depthCm.toFixed(1)} / ${Math.round(tankH)} cm`;
+    if (elVol) elVol.textContent = `${liters} / ${Math.round(cap)} L`;
+    if (elLink) elLink.textContent = mode === 'wireless'
+      ? (wt.slaveOnline ? `Slave (${wt.slaveRssi || -65} dBm)` : 'Slave Offline')
+      : 'Wired D6/D7';
     if (sub) {
       const slaveTxt = mode === 'wireless'
         ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || -65} dBm)` : 'Waiting for Wireless Slave ESP...')
