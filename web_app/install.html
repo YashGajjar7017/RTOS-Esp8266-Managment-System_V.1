@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#08090c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CyberRelay">
+  <meta name="apple-mobile-web-app-title" content="HMD">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <title>Install CyberRelay RTOS (iPhone &amp; Android)</title>
+  <title>Install HMD — Human Management Device (iPhone &amp; Android)</title>
   <style>
     :root { --bg:#08090c; --card:#101521; --border:rgba(255,255,255,0.12); --green:#10b981; --cyan:#38bdf8; --amber:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
     * { box-sizing:border-box; }
@@ -35,9 +35,9 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <img src="/apple-touch-icon.png" alt="CyberRelay Icon">
+      <img src="/apple-touch-icon.png" alt="HMD Icon">
       <div>
-        <h1>CyberRelay RTOS Installer</h1>
+        <h1>HMD — Human Management Device Installer</h1>
         <p class="sub">v4.1.0 LTS &bull; One-Tap iPhone &amp; Android Install Hub</p>
       </div>
     </div>
@@ -45,8 +45,8 @@
     <div class="card">
       <span class="tag">RECOMMENDED • ZERO CERTIFICATE • NEVER EXPIRES</span>
       <h2>🍎 1-Tap iPhone App (No PC / No Mac Needed)</h2>
-      <p>Installs CyberRelay onto your iPhone Home Screen with full-screen UI, offline cache, dark icon &amp; ntfy/Cloud push notifications — never expires after 7 days.</p>
-      <button type="button" class="btn" id="btnInstantInstall" onclick="installInstant()">📲 Install CyberRelay App Now</button>
+      <p>Installs HMD onto your iPhone Home Screen with full-screen UI, offline cache, dark icon &amp; ntfy/Cloud push notifications — never expires after 7 days.</p>
+      <button type="button" class="btn" id="btnInstantInstall" onclick="installInstant()">📲 Install HMD App Now</button>
       <div class="note" id="iosGuideNote">
         On <strong>iPhone Safari</strong>: tap the <strong>Share (⬆️)</strong> button at the bottom bar → tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>.
       </div>
@@ -55,13 +55,13 @@
     <div class="card">
       <span class="tag cyan">SIDELOAD / CERTIFICATE INSTALL (.IPA)</span>
       <h2>📦 Native iPhone .IPA (AltStore / SideStore / Sideloadly / Signed OTA)</h2>
-      <p>Because Apple iOS rejects self-signed non-Apple certificates on OTA links, use one of these 3 direct ways to install <strong>CyberRelay-RTOS.ipa</strong>:</p>
+      <p>Because Apple iOS rejects self-signed non-Apple certificates on OTA links, use one of these 3 direct ways to install <strong>HMD-RTOS.ipa</strong>:</p>
       <a class="btn cyan" id="btnAltStore" href="#">⚡ 1-Tap Open in AltStore / SideStore</a>
-      <a class="btn secondary" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-RTOS.ipa">⬇️ Download CyberRelay-RTOS.ipa (Unsigned)</a>
+      <a class="btn secondary" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-RTOS.ipa">⬇️ Download HMD-RTOS.ipa (Unsigned)</a>
 
       <div style="margin-top:14px;">
         <label for="signedIpaUrl" style="font-size:0.78rem;color:var(--muted);">Have a Certificate-Signed .ipa HTTPS URL (from Sideloadly / ESign / Apple Dev)?</label>
-        <input type="url" id="signedIpaUrl" placeholder="https://.../signed-CyberRelay-RTOS.ipa">
+        <input type="url" id="signedIpaUrl" placeholder="https://.../signed-HMD-RTOS.ipa">
         <button type="button" class="btn secondary" onclick="installSignedOta()">🍎 Direct OTA Install (itms-services://)</button>
       </div>
     </div>
@@ -69,8 +69,8 @@
     <div class="card">
       <span class="tag amber">ANDROID &amp; ESP8266 BINARIES</span>
       <h2>🤖 Android APK &amp; ESP8266 OTA Firmware</h2>
-      <a class="btn secondary" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-RTOS.apk">🤖 Download Android CyberRelay-RTOS.apk</a>
-      <a class="btn secondary" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-OTA-v4.1.0-LTS.bin">📡 Download ESP8266 CyberRelay-OTA-v4.1.0-LTS.bin</a>
+      <a class="btn secondary" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-RTOS.apk">🤖 Download Android HMD-RTOS.apk</a>
+      <a class="btn secondary" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-OTA-v4.1.0-LTS.bin">📡 Download ESP8266 HMD-OTA-v4.1.0-LTS.bin</a>
       <a class="btn secondary" href="/">🚀 Open Live Web Dashboard</a>
     </div>
   </div>
@@ -94,8 +94,8 @@
       }
       const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       alert(isIos
-        ? 'On iPhone Safari:\n1. Tap the Share button (box with arrow up)\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add" — CyberRelay icon appears on your Home Screen!'
-        : 'In Chrome/Edge menu (⋮), tap "Install App" or "Add to Home Screen", or download CyberRelay-RTOS.apk below.');
+        ? 'On iPhone Safari:\n1. Tap the Share button (box with arrow up)\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add" — HMD icon appears on your Home Screen!'
+        : 'In Chrome/Edge menu (⋮), tap "Install App" or "Add to Home Screen", or download HMD-RTOS.apk below.');
     }
     function installSignedOta() {
       const custom = (document.getElementById('signedIpaUrl').value || '').trim();

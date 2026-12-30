@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.cyberrelay.app"
+    namespace = "com.yashgajjar.hmd.rtos"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.cyberrelay.app"
+        applicationId = "com.yashgajjar.hmd.rtos"
         minSdk = 24
         targetSdk = 34
         versionCode = 9

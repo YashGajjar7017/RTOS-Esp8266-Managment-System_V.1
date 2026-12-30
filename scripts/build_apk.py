@@ -32,7 +32,7 @@ APP_DIR = os.path.join(ROOT, "android_app")
 APP_MODULE_DIR = os.path.join(APP_DIR, "app")
 INTERMEDIATE = os.path.join(APP_MODULE_DIR, "build", "intermediate")
 OUT_DIR = os.path.join(APP_MODULE_DIR, "build", "outputs", "apk", "debug")
-KEYSTORE = os.path.join(APP_DIR, "debug.keystore")
+KEYSTORE = os.path.join(APP_DIR, "hmd_release.keystore")
 
 def parse_zip_stream(data):
     """Robust raw local ZIP header stream parser for Windows AAPT2 output"""
@@ -110,7 +110,7 @@ def run(cmd_args, cwd=None, ignore_error=False):
 
 def main():
     print("=" * 72)
-    print("      AETHERGRID RTOS // ROBUST ANDROID APK BUILDER")
+    print("      HMD (HUMAN MANAGEMENT DEVICE) // ANDROID APK BUILDER")
     print("=" * 72)
 
     classes_out = os.path.join(INTERMEDIATE, "classes")
@@ -165,10 +165,10 @@ def main():
         sys.exit(1)
 
     # 2. Compile Java source code + generated R.java to Java 8 bytecode
-    print("[2/5] Compiling Java sources (MainActivity, WebAppInterface, CyberRelayWidgetProvider, CyberAlertJobService, R)...")
-    java_src_dir = os.path.join(APP_MODULE_DIR, "src", "main", "java", "com", "cyberrelay", "app")
+    print("[2/5] Compiling Java sources (com.yashgajjar.hmd.rtos + R)...")
+    java_src_dir = os.path.join(APP_MODULE_DIR, "src", "main", "java", "com", "yashgajjar", "hmd", "rtos")
     java_files = [os.path.join(java_src_dir, f) for f in sorted(os.listdir(java_src_dir)) if f.endswith(".java")]
-    r_java = os.path.join(gen_dir, "com", "cyberrelay", "app", "R.java")
+    r_java = os.path.join(gen_dir, "com", "yashgajjar", "hmd", "rtos", "R.java")
     if os.path.exists(r_java):
         java_files.append(r_java)
     run([
@@ -181,7 +181,7 @@ def main():
 
     # 3. D8 Dexing to Dalvik Executable with min-api 21
     print("[3/5] Converting bytecode to Dalvik Executable (classes.dex, min-api 21)...")
-    classes_dir = os.path.join(classes_out, "com", "cyberrelay", "app")
+    classes_dir = os.path.join(classes_out, "com", "yashgajjar", "hmd", "rtos")
     class_files = [os.path.join(classes_dir, f) for f in sorted(os.listdir(classes_dir)) if f.endswith(".class")]
     run([
         JAVA_EXE,
@@ -208,15 +208,15 @@ def main():
     align_ver = run([ZIPALIGN_EXE, "-c", "-v", "4", aligned_apk])
     print(f"      Zipalign Check:\n{align_ver.strip()}")
 
-    # 5. Sign APK with apksigner (v1, v2, v3 schemes)
+    # 5. Sign APK with apksigner (v1, v2, v3 schemes) using HMD release keystore
     print("[5/5] Signing APK with apksigner (Android v1, v2, v3 schemes)...")
     run([
         JAVA_EXE,
         "-jar", APKSIGNER_JAR,
         "sign",
         "--ks", KEYSTORE,
-        "--ks-pass", "pass:android",
-        "--key-pass", "pass:android",
+        "--ks-pass", "pass:hmd@2026",
+        "--key-pass", "pass:hmd@2026",
         aligned_apk
     ])
 
@@ -232,7 +232,7 @@ def main():
 
     # Copy output APKs to destination paths
     dest_debug = os.path.join(OUT_DIR, "app-debug.apk")
-    dest_root = os.path.join(ROOT, "AetherGrid-RTOS.apk")
+    dest_root = os.path.join(ROOT, "HMD-RTOS.apk")
     dest_root_debug = os.path.join(ROOT, "app-debug.apk")
 
     shutil.copy2(aligned_apk, dest_debug)

@@ -1,4 +1,4 @@
-# AETHERGRID RTOS // ESP8266 EV, 1KL Water Tank & Smart Hub (formerly CyberRelay-RTOS)
+# AETHERGRID RTOS // ESP8266 EV, 1KL Water Tank & Smart Hub (formerly HMD-RTOS)
 
 [![Platform: ESP8266](https://img.shields.io/badge/Platform-ESP8266-red.svg)](https://espressif.com/)
 [![Android App](https://img.shields.io/badge/Android-Native%20APK%20(Signed%20%26%20Aligned)-green.svg)](#-android-application--crash-fixes)
@@ -6,7 +6,7 @@
 [![Architecture: 3-Tier Security](https://img.shields.io/badge/Security-3--Tier%20RBAC%20%2B%20OTP%20%26%20QR%20Access-purple.svg)](#-3-tier-user-security-matrix)
 [![UI: Multi-Theme Glassy HUD](https://img.shields.io/badge/UI-5%20Themes%20(Obsidian%20%7C%20Glass%20%7C%20Hacker)-gold.svg)](#-mobile-responsive-ui--multi-theme-glassy-architecture)
 
-An industrial-grade **RTOS-based EV & relay controller** for ESP8266 (tuned for **4.0 kWh Ola EV / 7.0 h base weekly schedule**) featuring TTP223 capacitive touch activation (`D2`), piezo buzzer alarms (`D8` drone startup chime + 30 s suspicious-touch siren), unskippable Sunday-to-Sunday lockout cooldowns, **Admin Extra Time Bank** with pause/resume persistence, dual **ESP8266 Board (`3.30 V / mA / W`) + 230 V AC Charger Load** telemetry, **30 s adaptive sync + `/api/ping` live recovery**, **Sidebar OTP & QR Access Desk**, **MQTT + Firebase + ntfy.sh worldwide cloud control**, and a dedicated **Android APK + 4x4/4x6 Home Widget** (`CyberRelay-RTOS.apk`).
+An industrial-grade **RTOS-based EV & relay controller** for ESP8266 (tuned for **4.0 kWh Ola EV / 7.0 h base weekly schedule**) featuring TTP223 capacitive touch activation (`D2`), piezo buzzer alarms (`D8` drone startup chime + 30 s suspicious-touch siren), unskippable Sunday-to-Sunday lockout cooldowns, **Admin Extra Time Bank** with pause/resume persistence, dual **ESP8266 Board (`3.30 V / mA / W`) + 230 V AC Charger Load** telemetry, **30 s adaptive sync + `/api/ping` live recovery**, **Sidebar OTP & QR Access Desk**, **MQTT + Firebase + ntfy.sh worldwide cloud control**, and a dedicated **Android APK + 4x4/4x6 Home Widget** (`HMD-RTOS.apk`).
 
 ---
 
@@ -82,7 +82,7 @@ Open [`firmware/include/config.h`](firmware/include/config.h) or [`arduino_sketc
 
 ### Step 5: Configure the Android App (No Recompilation Needed!)
 You do **not** need to recompile the APK to change Firebase credentials:
-1. Open the **CyberRelay RTOS** app on your phone.
+1. Open the **HMD — Human Management Device** app on your phone.
 2. Go to the **Firebase Cloud & Logs** tab (or tap the **Cloud Log** button in the header).
 3. Tap **Network Settings** to open the Cloud Config modal.
 4. Paste your **Firebase Realtime Database Host URL** and optional Auth Secret.
@@ -166,7 +166,7 @@ Switch effortlessly between offline direct hardware communication and worldwide 
 
 ```
   ┌──────────────────────────────────────────────────────────────┐
-  │                 CYBER-RELAY CONNECTION MODES                 │
+  │                 HMD (Human Management Device) CONNECTION MODES                 │
   ├───────────────────────────────┬──────────────────────────────┤
   │       LOCAL AP MODE           │   MQTT + FIREBASE CLOUD      │
   │     (Offline / Near ESP)      │     (Worldwide / 4G/5G)      │
@@ -180,7 +180,7 @@ Switch effortlessly between offline direct hardware communication and worldwide 
 
 - **Local AP Mode:** Connect your phone's Wi-Fi directly to the ESP8266 hotspot `Xenithra_Tech_Wifi` (Password: `XenOS@123`, IP: `http://192.168.4.1/`). Operates cleanly with zero internet coverage (captive auto-popup handlers disabled to avoid OS captive-portal disconnects).
 - **Adaptive 30 s Timer Sync & `/api/ping` Live Recovery:** When the AP/Cloud link is healthy, the dashboard runs a smooth 1 s local countdown tick and performs full ESP `/api/status` resyncs every 30 s; if latency spikes or a timeout occurs, it switches automatically to rapid `2.5 s` `/api/ping` performance probes until telemetry locks back on.
-- **MQTT + Firebase + ntfy Cloud Mode:** Tap **"Cloud"** in the top bar for worldwide WebSocket MQTT (`wss://broker.hivemq.com:8884/mqtt`), Firebase RTDB fallback, and push notifications via `ntfy.sh/cyberrelay_yash_8266_alerts`.
+- **MQTT + Firebase + ntfy Cloud Mode:** Tap **"Cloud"** in the top bar for worldwide WebSocket MQTT (`wss://broker.hivemq.com:8884/mqtt`), Firebase RTDB fallback, and push notifications via `ntfy.sh/hmd_yash_8266_alerts`.
 - **Dual Power Telemetry:** Displays both **ESP8266 Board Power** (`3.30 V` core / `5.0 V` VIN / `mA` / `W`) and **230 V AC Charger Load** alongside **4.0 kWh Ola EV / 7.0 h + Extra Bank weekly energy math**.
 
 ---
@@ -190,7 +190,7 @@ Switch effortlessly between offline direct hardware communication and worldwide 
 The UI includes **5 selectable visual themes** (`Obsidian`, `Apple Glassy`, `Transparent`, `Midnight Prism`, `Hacker Matrix`) tailored cleanly for mobile viewports:
 
 1. **Compact Header & Launcher Identity:**
-   - Unique obsidian metallic hex-infinity EV energy icon (`CyberRelay-RTOS.apk`).
+   - Unique obsidian metallic hex-infinity EV energy icon (`HMD-RTOS.apk`).
    - Top header pills stay strictly inside the screen bounds with green/yellow/red `AP` & `Cloud` live connection pills, sidebar hamburger toggle, and ping status.
 2. **Admin Extra Time Reserve & User Extra Time Bank:**
    - Single streamlined Admin container (`+15m`, `+30m`, `+1h`, `+3h`, `+4h`, `+5h`, or compact custom hrs/min) that stages reserve time without starting the relay prematurely.
@@ -199,7 +199,7 @@ The UI includes **5 selectable visual themes** (`Obsidian`, `Apple Glassy`, `Tra
 3. **Sidebar Multi-View Navigation & Access Security:**
    - **⚡ Relay Control:** Smooth 1 s radial progress ring, Sunday-to-Sunday lockout timer, EV kWh stats, and Board/Load meters.
    - **🔐 OTP & QR Access Desk:** Dedicated sidebar view where the Admin issues 1-time OTP codes or generates ISO-18004 QR login codes for direct operator access.
-   - **📱 Android Home Screen Widget (4x4 / 4x6):** `CyberRelayWidgetProvider` with selectable display mode dropdown and deep-link dock.
+   - **📱 Android Home Screen Widget (4x4 / 4x6):** `HMDWidgetProvider` with selectable display mode dropdown and deep-link dock.
    - **⏱️ Timer Calibrations, 📊 Monthly Analytics, 👥 User Accounts, ☁️ Cloud & Logs, ⚙️ Device Diagnostics & Theme Switcher.**
 
 ---
@@ -234,11 +234,11 @@ The UI includes **5 selectable visual themes** (`Obsidian`, `Apple Glassy`, `Tra
 
 ```
 RTOS-Esp8266-Relay-Management/
-├── CyberRelay-RTOS.apk               <-- Main Prebuilt, Signed & 4-Byte Aligned Android APK
+├── HMD-RTOS.apk               <-- Main Prebuilt, Signed & 4-Byte Aligned Android APK
 ├── app-debug.apk                     <-- Debug Root APK
 ├── android_app/                      <-- Native Android Studio Project
 │   ├── app/src/main/
-│   │   ├── java/com/cyberrelay/app/  <-- MainActivity.java, WebAppInterface.java & CyberRelayWidgetProvider.java
+│   │   ├── java/com/cyberrelay/app/  <-- MainActivity.java, WebAppInterface.java & HMDWidgetProvider.java
 │   │   ├── assets/                   <-- Embedded offline UI assets (index.html, style.css, app.js)
 │   │   ├── res/                      <-- Themes, widget XML, network security config, mipmap icons
 │   │   └── AndroidManifest.xml       <-- Permissions, notifications & widget receiver
@@ -290,8 +290,8 @@ RTOS-Esp8266-Relay-Management/
   Run `pio run -t upload` inside the `firmware/` folder.
 
 ### 2. Install the Android App:
-1. Transfer **`CyberRelay-RTOS.apk`** to your Android phone.
+1. Transfer **`HMD-RTOS.apk`** to your Android phone.
 2. Open the file, allow installation from unknown sources, and tap **Install**.
-3. Launch **CyberRelay RTOS** (connect phone Wi-Fi to **`Xenithra_Tech_Wifi`** for Local AP or keep mobile data on for Cloud mode).
+3. Launch **HMD — Human Management Device** (connect phone Wi-Fi to **`Xenithra_Tech_Wifi`** for Local AP or keep mobile data on for Cloud mode).
 4. Log in with your account (or Admin **OTP / QR Code** via the Sidebar **OTP & QR Access Desk**) and keep **"Remember session forever"** checked.
-5. Add the **4x4 / 4x6 CyberRelay Widget** from your Android Home Screen widget picker and select your preferred metric mode.
+5. Add the **4x4 / 4x6 HMD Widget** from your Android Home Screen widget picker and select your preferred metric mode.

@@ -1,6 +1,6 @@
 {
-  "name": "CyberRelay RTOS (AetherVolt)",
-  "short_name": "CyberRelay",
+  "name": "HMD — Human Management Device (AetherVolt)",
+  "short_name": "HMD",
   "description": "ESP8266 RTOS EV Charger & Smart Relay Controller",
   "start_url": "/",
   "scope": "/",

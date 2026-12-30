@@ -4,6 +4,8 @@ const zlib = require('zlib');
 
 const webAppDir = path.join(__dirname, '..', 'web_app');
 const targetHeader = path.join(__dirname, '..', 'firmware', 'include', 'web_assets.h');
+const targetHeaderEsp8266 = path.join(__dirname, '..', 'Firmware_ESP8266', 'include', 'web_assets.h');
+const targetHeaderEsp32 = path.join(__dirname, '..', 'Firmware_ESP32', 'include', 'web_assets.h');
 const targetHeaderArduino = path.join(__dirname, '..', 'arduino_sketch', 'esp8266_relay_rtos', 'web_assets.h');
 const targetDataHtml = path.join(__dirname, '..', 'firmware', 'data', 'index.html');
 
@@ -44,6 +46,8 @@ ${hexRows.join(',\n')}
 
 fs.writeFileSync(targetHeader, headerContent, 'utf-8');
 fs.writeFileSync(targetHeaderArduino, headerContent, 'utf-8');
-console.log(`Saved gzip C++ header (${(gz.length / 1024).toFixed(1)} KB) to ${targetHeader} & ${targetHeaderArduino}`);
+if (fs.existsSync(path.dirname(targetHeaderEsp8266))) fs.writeFileSync(targetHeaderEsp8266, headerContent, 'utf-8');
+if (fs.existsSync(path.dirname(targetHeaderEsp32))) fs.writeFileSync(targetHeaderEsp32, headerContent, 'utf-8');
+console.log(`Saved gzip C++ header (${(gz.length / 1024).toFixed(1)} KB) to firmware, Firmware_ESP8266, Firmware_ESP32 & arduino_sketch`);
 console.log('Web asset generation complete!');
 

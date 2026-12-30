@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#05070e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CyberRelay">
+  <meta name="apple-mobile-web-app-title" content="HMD">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <title>CYBER-RELAY RTOS // Smart ESP8266 EV &amp; Relay Cloud Platform</title>
+  <title>HMD — Human Management Device // Smart ESP8266 EV &amp; Relay Cloud Platform</title>
   <link rel="stylesheet" href="/home.css">
 </head>
 <body>
@@ -94,7 +94,7 @@
     <!-- HOW IT WORKS -->
     <section id="how-it-works" class="section">
       <span class="section-eyebrow">SYSTEM ARCHITECTURE</span>
-      <h2 class="section-title">How CyberRelay Works End-to-End</h2>
+      <h2 class="section-title">How HMD Works End-to-End</h2>
       <p class="section-sub">Cooperative real-time scheduling on ESP8266 paired with dual-path networking and persistent Flash storage.</p>
 
       <div class="grid-4">
@@ -204,7 +204,7 @@
             <li>• Auto Wi-Fi binding for ESP8266 SoftAP</li>
             <li>• Native Status Bar OTP Push Alerts</li>
           </ul>
-          <a class="btn-liquid" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-RTOS.apk">⬇️ Download CyberRelay-RTOS.apk</a>
+          <a class="btn-liquid" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-RTOS.apk">⬇️ Download HMD-RTOS.apk</a>
         </article>
 
         <!-- IPHONE IPA + DIRECT INSTALL CARD -->
@@ -218,7 +218,7 @@
           </ul>
           <button type="button" class="btn-liquid" onclick="installIosInstant()">📲 Direct Install on iPhone (1-Tap Web App)</button>
           <a class="btn-glass" id="btnHomeAltStore" href="#">⚡ Open in AltStore / SideStore</a>
-          <a class="btn-glass" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-RTOS.ipa">⬇️ Download CyberRelay-RTOS.ipa</a>
+          <a class="btn-glass" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-RTOS.ipa">⬇️ Download HMD-RTOS.ipa</a>
           <input class="dl-input" type="url" id="homeSignedIpaUrl" placeholder="Optional signed .ipa URL for Apple OTA (itms-services)">
           <button type="button" class="btn-glass" onclick="installHomeSignedOta()">🍎 Direct OTA Install (Signed Certificate)</button>
         </article>
@@ -232,14 +232,14 @@
             <li>• Wireless OTA on Port 500 (Admin toggleable)</li>
             <li>• 3 Beeps OK / 2 Long Beeps Fail buzzer tones</li>
           </ul>
-          <a class="btn-glass" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-OTA-v4.1.0-LTS.bin">⬇️ Download Firmware OTA (.bin)</a>
+          <a class="btn-glass" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-OTA-v4.1.0-LTS.bin">⬇️ Download Firmware OTA (.bin)</a>
           <a class="btn-glass" href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/blob/main/arduino_sketch/esp8266_relay_rtos/esp8266_relay_rtos.ino" target="_blank" rel="noopener">📄 View esp8266_relay_rtos.ino</a>
         </article>
       </div>
     </section>
 
     <footer class="footer">
-      CyberRelay RTOS v4.1.0-LTS &bull; Built by Yash Gajjar &bull; Hosted on Vercel &bull; Open Source MIT
+      HMD — Human Management Device v4.1.0-LTS &bull; Built by Yash Gajjar &bull; Hosted on Vercel &bull; Open Source MIT
     </footer>
   </main>
 
@@ -289,7 +289,7 @@
       }
       const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIos) {
-        alert('To install on iPhone Home Screen:\n1. Tap Share (⬆️ box icon in Safari)\n2. Tap "Add to Home Screen"\n3. Tap "Add" — CyberRelay launches full-screen!');
+        alert('To install on iPhone Home Screen:\n1. Tap Share (⬆️ box icon in Safari)\n2. Tap "Add to Home Screen"\n3. Tap "Add" — HMD launches full-screen!');
       } else {
         window.location.href = '/install.html';
       }
@@ -308,7 +308,7 @@
       }
     }).catch(() => {
       const badge = document.getElementById('vercelHealthBadge');
-      if (badge) badge.textContent = 'CyberRelay RTOS v4.1.0-LTS • Ready for Vercel';
+      if (badge) badge.textContent = 'HMD — Human Management Device v4.1.0-LTS • Ready for Vercel';
     });
   </script>
 </body>

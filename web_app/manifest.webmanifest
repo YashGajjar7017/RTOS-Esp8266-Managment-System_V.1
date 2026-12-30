@@ -1,6 +1,6 @@
 {
-  "name": "AetherGrid RTOS",
-  "short_name": "AetherGrid",
+  "name": "HMD — Human Management Device",
+  "short_name": "HMD",
   "description": "ESP8266 RTOS EV Charger, 1KL Water Tank, Motion Light & Cloud Hub",
   "start_url": "/app",
   "scope": "/",

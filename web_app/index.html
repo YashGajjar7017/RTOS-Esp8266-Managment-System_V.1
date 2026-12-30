@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#08090c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AetherGrid">
+  <meta name="apple-mobile-web-app-title" content="HMD">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>AetherGrid RTOS // Smart EV, 1KL Tank &amp; Cloud Hub</title>
+  <title>HMD — Human Management Device // Smart EV, 1KL Tank &amp; Cloud Hub</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -53,7 +53,7 @@
               stroke-linejoin="round" />
           </svg>
         </div>
-        <h1 class="auth-title">CYBER-RELAY <span class="badge-rtos">EV RTOS</span></h1>
+        <h1 class="auth-title">HMD (Human Management Device) <span class="badge-rtos">EV RTOS</span></h1>
         <p class="auth-subtitle">Smart EV Energy &amp; Worldwide Cloud Portal</p>
       </div>
 
@@ -293,10 +293,10 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- 2. MAIN CYBER-RELAY RTOS DASHBOARD (Shown when Authenticated)             -->
+  <!-- 2. MAIN HMD — Human Management Device DASHBOARD (Shown when Authenticated)             -->
   <!-- ========================================================================= -->
   <!-- ========================================================================= -->
-  <!-- 2. MAIN CYBER-RELAY RTOS APP SHELL (SIDEBAR + MULTI-VIEW ARCHITECTURE)    -->
+  <!-- 2. MAIN HMD — Human Management Device APP SHELL (SIDEBAR + MULTI-VIEW ARCHITECTURE)    -->
   <!-- ========================================================================= -->
   <div id="dashboardSection" class="app-shell hidden" style="display: none;">
 
@@ -1676,10 +1676,10 @@
                 <div>
                   <span class="eyebrow">ACTIVE CLOUD TRANSPORT</span>
                   <div class="cloud-target-url" id="lblFirebaseTarget">
-                    MQTT Worldwide: wss://broker.hivemq.com:8884/mqtt (Topic: cyberrelay/yash_gajjar_8266)</div>
+                    MQTT Worldwide: wss://broker.hivemq.com:8884/mqtt (Topic: hmd/yash_gajjar_8266)</div>
                   <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
                     Multi-Phone Push Alert Topic: <code
-                      id="lblNtfyTopic">https://ntfy.sh/cyberrelay_yash_8266_alerts</code>
+                      id="lblNtfyTopic">https://ntfy.sh/hmd_yash_8266_alerts</code>
                   </div>
                 </div>
                 <div style="display:flex; gap:8px;">
@@ -1887,8 +1887,8 @@
                 <div>
                   <label for="appApkUpdateUrl" style="font-size:0.74rem; color:var(--text-muted); display:block; margin-bottom:4px;">Direct APK Package URL</label>
                   <input type="url" id="appApkUpdateUrl" class="dl-input"
-                    value="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.9-b9-20261214-1755/CyberRelay-RTOS.apk"
-                    placeholder="https://.../CyberRelay-RTOS.apk"
+                    value="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.9-b9-20261214-1755/HMD-RTOS.apk"
+                    placeholder="https://.../HMD-RTOS.apk"
                     style="width:100%; padding:9px 11px; border-radius:10px; background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.28); color:var(--text-primary); font-size:0.76rem;">
                 </div>
               </div>
@@ -1915,7 +1915,7 @@
                 <span class="eyebrow">WIRELESS FIRMWARE FLASHING (PORT 500 // BUILD #8)</span>
                 <h2>📡 Wireless OTA Firmware Update (.bin)</h2>
                 <p class="card-subtext">Flash new ESP8266 firmware wirelessly via HTTP Port 500 (<code>/api/ota</code>
-                  or <code>ArduinoOTA</code> <code>CyberRelay-ESP8266:500</code>). Plays <strong>3 Crisp Beeps for
+                  or <code>ArduinoOTA</code> <code>HMD-Node-8266:500</code>). Plays <strong>3 Crisp Beeps for
                     OK</strong> or <strong>2 Long Beeps for FAIL</strong>.</p>
               </div>
               <span class="state-badge badge-active" id="otaPort500Badge">PORT 500 ENABLED</span>
@@ -2242,7 +2242,7 @@
 
             <!-- Interactive Command Prompt -->
             <form class="terminal-prompt-form" onsubmit="event.preventDefault(); App.handleConsoleInputSubmit();">
-              <span class="prompt-sym">CYBER-RELAY&gt;</span>
+              <span class="prompt-sym">HMD (Human Management Device)&gt;</span>
               <input type="text" id="consoleCmdInput" class="prompt-input"
                 placeholder="Type command here (e.g. status, trigger 1, toggle 1, ack, buzzer, heap, help)..."
                 autocomplete="off" spellcheck="false">
@@ -2342,9 +2342,9 @@
 
             <p class="card-subtext" style="margin-top: 8px; font-size: 0.71rem; line-height: 1.45;">
               <strong>Android Home Screen Widgets Ready:</strong> Long-press your phone Home Screen →
-              <strong>Widgets → CyberRelay RTOS</strong> to pin either the compact
-              <strong>CyberRelay 1x2 Timer</strong> (cooldown/charging timer pill) or the full
-              <strong>CyberRelay 4x4 Widget</strong> (live watts, extra bank, Start/Stop, Sync &amp; Silence).
+              <strong>Widgets → HMD — Human Management Device</strong> to pin either the compact
+              <strong>HMD 1x2 Timer</strong> (cooldown/charging timer pill) or the full
+              <strong>HMD 4x4 Widget</strong> (live watts, extra bank, Start/Stop, Sync &amp; Silence).
             </p>
           </div>
 
@@ -2404,7 +2404,7 @@
             <div class="config-controls">
               <div class="form-group">
                 <label for="inputWidgetTitle">Custom Widget Header Title</label>
-                <input type="text" id="inputWidgetTitle" value="CYBER-RELAY EV RTOS" placeholder="CYBER-RELAY EV RTOS">
+                <input type="text" id="inputWidgetTitle" value="HMD — Human Management Device" placeholder="HMD — Human Management Device">
               </div>
 
               <div class="form-group">
@@ -2591,9 +2591,9 @@
 
           <div class="form-group">
             <label for="cfgMqttTopic">MQTT Topic Prefix &amp; Multi-Phone Push</label>
-            <input type="text" id="cfgMqttTopic" value="cyberrelay/yash_gajjar_8266" required>
+            <input type="text" id="cfgMqttTopic" value="hmd/yash_gajjar_8266" required>
             <span class="field-hint">Shared channel between ESP8266 and all phones (alerts on
-              ntfy.sh/cyberrelay_yash_8266_alerts)</span>
+              ntfy.sh/hmd_yash_8266_alerts)</span>
           </div>
 
           <div class="form-group">
@@ -3062,7 +3062,7 @@
       <div class="modal-header">
         <div class="auth-icon-badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8;">📲</div>
         <div>
-          <h3>Install AetherGrid App</h3>
+          <h3>Install HMD App</h3>
           <p class="modal-subtitle">iPhone (.ipa / 1-Tap Web App) &amp; Android (.apk)</p>
         </div>
         <button class="close-btn" type="button" onclick="App.closeInstallModal()">✕</button>
@@ -3085,7 +3085,7 @@
           <div class="key-banner-icon">📦</div>
           <div class="key-banner-content">
             <div class="key-banner-title">Direct .IPA Sideload / AltStore / Certificate OTA</div>
-            <div class="key-banner-sub">Unsigned <code>CyberRelay-RTOS.ipa</code> needs AltStore / SideStore /
+            <div class="key-banner-sub">Unsigned <code>HMD-RTOS.ipa</code> needs AltStore / SideStore /
               Sideloadly or an Apple Developer <code>.p12</code> certificate to pass iOS verification.</div>
           </div>
         </div>
@@ -3093,14 +3093,14 @@
           <button type="button" class="glass-button btn-primary" style="flex:1;" onclick="App.openAltStoreSource()">⚡
             Open in AltStore / SideStore</button>
           <a class="glass-button btn-secondary" style="flex:1; text-align:center; text-decoration:none;"
-            href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-RTOS.ipa"
+            href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-RTOS.ipa"
             target="_blank" rel="noopener">⬇️ Download .IPA</a>
         </div>
 
         <div class="form-group" style="margin:4px 0 0;">
           <label for="inputSignedIpaOtaUrl">Signed .IPA HTTPS URL (for direct iOS OTA install):</label>
           <div style="display:flex; gap:8px;">
-            <input type="url" id="inputSignedIpaOtaUrl" placeholder="https://.../signed-CyberRelay-RTOS.ipa"
+            <input type="url" id="inputSignedIpaOtaUrl" placeholder="https://.../signed-HMD-RTOS.ipa"
               style="flex:1;">
             <button type="button" class="glass-button btn-secondary" onclick="App.installSignedIpaOta()">Install
               OTA</button>
@@ -3111,7 +3111,7 @@
           <a class="glass-button btn-secondary" style="flex:1; text-align:center; text-decoration:none;"
             href="/install.html" target="_blank" rel="noopener">🌐 Installer Page</a>
           <a class="glass-button btn-secondary" style="flex:1; text-align:center; text-decoration:none;"
-            href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/CyberRelay-RTOS.apk"
+            href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.0/HMD-RTOS.apk"
             target="_blank" rel="noopener">🤖 Download .APK</a>
           <a class="glass-button btn-secondary" style="flex:1; text-align:center; text-decoration:none;"
             href="https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management" target="_blank" rel="noopener">💻

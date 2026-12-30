@@ -5,7 +5,7 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>$(DEVELOPMENT_LANGUAGE)</string>
   <key>CFBundleDisplayName</key>
-  <string>AetherGrid RTOS</string>
+  <string>HMD — Human Management Device</string>
   <key>CFBundleExecutable</key>
   <string>$(EXECUTABLE_NAME)</string>
   <key>CFBundleIdentifier</key>
@@ -37,7 +37,7 @@
     <true/>
   </dict>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>CyberRelay connects to your ESP8266 SoftAP/Wi-Fi relay controller on local network.</string>
+  <string>HMD connects to your ESP8266 SoftAP/Wi-Fi relay controller on local network.</string>
   <key>UILaunchScreen</key>
   <dict/>
   <key>UISupportedInterfaceOrientations</key>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.cyberrelay.app"
+    package="com.yashgajjar.hmd.rtos"
     android:versionCode="9"
     android:versionName="4.1.9 (2026-12-14 17:55)">
 
@@ -20,7 +20,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="CyberRelay RTOS"
+        android:label="HMD RTOS"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
@@ -38,13 +38,13 @@
 
         <!-- 4x4 Home Screen App Widget -->
         <receiver
-            android:name=".CyberRelayWidgetProvider"
+            android:name=".HMDWidgetProvider"
             android:exported="true"
-            android:label="CyberRelay 4x4 Widget">
+            android:label="HMD 4x4 Widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.cyberrelay.app.ACTION_WIDGET_SYNC" />
-                <action android:name="com.cyberrelay.app.ACTION_WIDGET_TOUCH" />
+                <action android:name="com.yashgajjar.hmd.rtos.ACTION_WIDGET_SYNC" />
+                <action android:name="com.yashgajjar.hmd.rtos.ACTION_WIDGET_TOUCH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -53,12 +53,12 @@
 
         <!-- Compact 1x2 Timer Pill Home Screen Widget -->
         <receiver
-            android:name=".CyberRelayCompactWidgetProvider"
+            android:name=".HMDCompactWidgetProvider"
             android:exported="true"
-            android:label="CyberRelay 1x2 Timer">
+            android:label="HMD 1x2 Timer">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.cyberrelay.app.ACTION_COMPACT_SYNC" />
+                <action android:name="com.yashgajjar.hmd.rtos.ACTION_COMPACT_SYNC" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -67,12 +67,12 @@
 
         <!-- 1x1 Start/Stop Relay Power Switch Home Screen Widget -->
         <receiver
-            android:name=".CyberRelayPowerWidgetProvider"
+            android:name=".HMDPowerWidgetProvider"
             android:exported="true"
-            android:label="CyberRelay 1x1 Power Switch">
+            android:label="HMD 1x1 Power Switch">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.cyberrelay.app.ACTION_POWER_TOGGLE" />
+                <action android:name="com.yashgajjar.hmd.rtos.ACTION_POWER_TOGGLE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -81,13 +81,13 @@
 
         <!-- 2x2 Stored ESP Consumption & Load Meter Widget -->
         <receiver
-            android:name=".CyberRelayMeterWidgetProvider"
+            android:name=".HMDMeterWidgetProvider"
             android:exported="true"
-            android:label="CyberRelay 2x2 Energy Meter">
+            android:label="HMD 2x2 Energy Meter">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.cyberrelay.app.ACTION_METER_SYNC" />
-                <action android:name="com.cyberrelay.app.ACTION_METER_TOGGLE" />
+                <action android:name="com.yashgajjar.hmd.rtos.ACTION_METER_SYNC" />
+                <action android:name="com.yashgajjar.hmd.rtos.ACTION_METER_TOGGLE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -102,7 +102,7 @@
 
         <provider
             android:name=".ApkUpdateProvider"
-            android:authorities="com.cyberrelay.app.apkprovider"
+            android:authorities="com.yashgajjar.hmd.rtos.apkprovider"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

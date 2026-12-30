@@ -1,5 +1,5 @@
 /**
- * CYBER-RELAY RTOS // Frontend Application Controller v3.0
+ * HMD — Human Management Device // Frontend Application Controller v3.0
  * Features:
  * 1. Dedicated Login & Permanent Session Management (Stored forever on phone).
  * 2. High-performance Local AP (192.168.4.1) & Firebase Cloud (Worldwide) connectivity.
@@ -62,8 +62,8 @@ const App = (() => {
     // Network Endpoints & Cloud Engine
     espHost: 'http://192.168.4.1',
     cloudProvider: 'mqtt', // 'mqtt' (zero-config default), 'auto', or 'firebase'
-    mqttTopicPrefix: 'cyberrelay/yash_gajjar_8266',
-    ntfyTopic: 'cyberrelay_yash_8266_alerts',
+    mqttTopicPrefix: 'hmd/yash_gajjar_8266',
+    ntfyTopic: 'hmd_yash_8266_alerts',
     firebaseHost: 'cyber-relay-rtos-default-rtdb.firebaseio.com',
     firebaseAuth: '',
     vercelUrl: 'https://rtos-esp-8266-relay-management.vercel.app',
@@ -220,7 +220,7 @@ const App = (() => {
       endEpoch: 0
     },
     widgetConfig: {
-      title: 'CYBER-RELAY EV RTOS',
+      title: 'HMD — Human Management Device',
       showStart: true,
       showSync: true,
       showSilence: true,
@@ -1424,7 +1424,7 @@ const App = (() => {
 
     // Always deliver 6-digit OTP directly in Phone Notification Bar + Browser Notification + Notification Bell + ntfy
     try {
-      pushNotification('🔑', `CyberRelay OTP: ${code}`, `Login OTP for ${user.username} (${user.role}): ${code} — Valid 5 min.`, true);
+      pushNotification('🔑', `HMD OTP: ${code}`, `Login OTP for ${user.username} (${user.role}): ${code} — Valid 5 min.`, true);
       channels.push('Phone Notification');
     } catch (e) {}
 
@@ -1754,7 +1754,7 @@ const App = (() => {
   }
 
   function logout() {
-    if (confirm('Log out from Cyber-Relay RTOS and return to Sign-in screen?')) {
+    if (confirm('Log out from HMD — Human Management Device and return to Sign-in screen?')) {
       clearPermanentSession();
       if (state.pollInterval) clearInterval(state.pollInterval);
       if (state._pollTimerId) clearTimeout(state._pollTimerId);
@@ -2981,7 +2981,7 @@ const App = (() => {
         state.espHandshakeMode = '';
         state.consecutiveErrors = 0;
         hideConnNotice();
-        const prefix = state.mqttTopicPrefix || 'cyberrelay/yash_gajjar_8266';
+        const prefix = state.mqttTopicPrefix || 'hmd/yash_gajjar_8266';
         safeMqttSend(ws, mqttBuildSubscribePkt(1, [`${prefix}/telemetry`, `${prefix}/alerts`, `${prefix}/lwt`]));
         // Send immediate PING_ACK (60ms) + rapid retries (1200ms, 2600ms) for 1-tap Cloud handshake
         setTimeout(() => {
@@ -3145,7 +3145,7 @@ const App = (() => {
       connectMqttCloud();
       return false;
     }
-    const prefix = state.mqttTopicPrefix || 'cyberrelay/yash_gajjar_8266';
+    const prefix = state.mqttTopicPrefix || 'hmd/yash_gajjar_8266';
     const commandPayload = {
       action: actionName,
       cmdId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -3958,8 +3958,8 @@ const App = (() => {
     vibrate([40, 60, 40]);
     const r = getSelectedRelay();
     const p = state.powerMetrics || {};
-    const msg = `CyberRelay Status: ${state.system.mode} | Voltage: ${Number(p.voltageV || 230).toFixed(1)}V, Current: ${Number(p.currentA || 0).toFixed(2)}A, Power: ${Number(p.wattsW || 0).toFixed(1)}W | Channel: ${state.ntfyTopic}`;
-    pushNotification('📲', 'CyberRelay Phone Push Alert', msg, true);
+    const msg = `HMD Status: ${state.system.mode} | Voltage: ${Number(p.voltageV || 230).toFixed(1)}V, Current: ${Number(p.currentA || 0).toFixed(2)}A, Power: ${Number(p.wattsW || 0).toFixed(1)}W | Channel: ${state.ntfyTopic}`;
+    pushNotification('📲', 'HMD Phone Push Alert', msg, true);
     toast(`Push Notification dispatched to phone (${state.ntfyTopic})!`, 'success');
   }
 
@@ -5214,7 +5214,7 @@ const App = (() => {
     const vInput = document.getElementById('cfgVercelUrl');
     const cfInput = document.getElementById('cfgCloudflareToken');
     if (pSel) pSel.value = state.cloudProvider || 'mqtt';
-    if (mInput) mInput.value = state.mqttTopicPrefix || 'cyberrelay/yash_gajjar_8266';
+    if (mInput) mInput.value = state.mqttTopicPrefix || 'hmd/yash_gajjar_8266';
     if (hInput) hInput.value = state.firebaseHost;
     if (aInput) aInput.value = state.firebaseAuth;
     if (eInput) eInput.value = state.espHost;
@@ -5230,7 +5230,7 @@ const App = (() => {
 
   async function saveCloudSettings() {
     const provider = document.getElementById('cfgCloudProvider')?.value || 'mqtt';
-    const mqttTopic = (document.getElementById('cfgMqttTopic')?.value || 'cyberrelay/yash_gajjar_8266').trim();
+    const mqttTopic = (document.getElementById('cfgMqttTopic')?.value || 'hmd/yash_gajjar_8266').trim();
     const host = (document.getElementById('cfgFirebaseHost')?.value || '').trim();
     const auth = (document.getElementById('cfgFirebaseAuth')?.value || '').trim();
     const espHost = (document.getElementById('cfgEspHost')?.value || '').trim();
@@ -5248,7 +5248,7 @@ const App = (() => {
       try { window.AndroidNative.saveVercelUrl(state.vercelUrl); } catch (e) {}
     }
     state.cloudProvider = provider;
-    state.mqttTopicPrefix = mqttTopic || 'cyberrelay/yash_gajjar_8266';
+    state.mqttTopicPrefix = mqttTopic || 'hmd/yash_gajjar_8266';
     if (host) state.firebaseHost = host;
     state.firebaseAuth = auth;
     localStorage.setItem('cyberrelay_cloud_provider', state.cloudProvider);
@@ -5380,7 +5380,7 @@ const App = (() => {
       } else {
         headers['Authorization'] = `Bearer ${tok}`;
       }
-      headers['X-CyberRelay-Token'] = tok;
+      headers['X-HMD-Token'] = tok;
     }
     return headers;
   }
@@ -5796,7 +5796,7 @@ const App = (() => {
         return;
       }
       try {
-        const req = indexedDB.open('CyberRelayOtaDB', 1);
+        const req = indexedDB.open('HMDOtaDB', 1);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
@@ -6047,11 +6047,11 @@ const App = (() => {
 
     try {
       if (probe.mainNoOta && !chunkTargetOrigin) {
-        throw new Error('ESP8266 is running Main Normal firmware (ENABLE_OTA_SERVER=false). Flash CyberRelay-OTA-Updater.bin via USB first to enable wireless 16-part OTA & Rollback.');
+        throw new Error('ESP8266 is running Main Normal firmware (ENABLE_OTA_SERVER=false). Flash HMD-OTA-Updater.bin via USB first to enable wireless 16-part OTA & Rollback.');
       }
       if (useChunked) {
         if (!chunkTargetOrigin) {
-          throw new Error('16-Part Chunked OTA requires CyberRelay-OTA-Updater.bin (/api/ota/start) running on the ESP8266, or use Button 1 for single .bin Port 500 flash.');
+          throw new Error('16-Part Chunked OTA requires HMD-OTA-Updater.bin (/api/ota/start) running on the ESP8266, or use Button 1 for single .bin Port 500 flash.');
         }
         const parts = (Array.isArray(prebuiltParts) && prebuiltParts.length >= 12)
           ? prebuiltParts
@@ -6105,7 +6105,7 @@ const App = (() => {
 
       // Direct full single .bin POST (/api/ota on Port 500 or Port 80)
       if (!chunkTargetOrigin && !state.system.otaPort500Enabled) {
-        throw new Error('Main firmware has OTA disabled (ENABLE_OTA_SERVER=false) and Port 500 is OFF. Flash CyberRelay-OTA-Updater.bin via USB or enable Port 500.');
+        throw new Error('Main firmware has OTA disabled (ENABLE_OTA_SERVER=false) and Port 500 is OFF. Flash HMD-OTA-Updater.bin via USB or enable Port 500.');
       }
 
       setOtaChunkProgress(4, 16, `Direct Full Upload: ${displayName} (${Math.max(1, Math.round(fwBytes.byteLength / 1024))} KB)...`);
@@ -6440,13 +6440,13 @@ const App = (() => {
         vBases.push('https://rtos-esp-8266-relay-management.vercel.app');
 
         let ltsBytes = null;
-        let ltsName = 'CyberRelay-LTS-v4.1.0.bin';
+        let ltsName = 'HMD-LTS-v4.1.0.bin';
         for (const vb of vBases) {
           try {
             setOtaChunkProgress(4, 16, `Checking Recovery Channel on ${vb}...`);
             const mRes = await fetch(`${vb}/lts/lts_manifest.json?t=${Date.now()}`, { cache: 'no-store' });
             const meta = mRes && mRes.ok ? await safeParseJsonWithRaw(mRes) : null;
-            const fileSlug = (meta && meta.file) ? meta.file : 'CyberRelay-LTS-v4.1.0.bin';
+            const fileSlug = (meta && meta.file) ? meta.file : 'HMD-LTS-v4.1.0.bin';
             const bRes = await fetch(`${vb}/lts/${fileSlug}?t=${Date.now()}`, { cache: 'no-store' });
             if (bRes && bRes.ok) {
               const ab = await bRes.arrayBuffer();
@@ -6579,7 +6579,7 @@ const App = (() => {
     const cStart = document.getElementById('chkWStart');
     const cSync = document.getElementById('chkWSync');
     const cSil = document.getElementById('chkWSilence');
-    if (t) t.value = cfg.title || 'CYBER-RELAY EV RTOS';
+    if (t) t.value = cfg.title || 'HMD — Human Management Device';
     if (ms) ms.value = state.widgetMetric || 'all_4x4';
     if (cStart) cStart.checked = cfg.showStart !== false;
     if (cSync) cSync.checked = cfg.showSync !== false;
@@ -6588,7 +6588,7 @@ const App = (() => {
 
   function saveCustomWidgetStudio() {
     const cfg = {
-      title: (document.getElementById('inputWidgetTitle')?.value || 'CYBER-RELAY EV RTOS').trim(),
+      title: (document.getElementById('inputWidgetTitle')?.value || 'HMD — Human Management Device').trim(),
       showStart: !!document.getElementById('chkWStart')?.checked,
       showSync: !!document.getElementById('chkWSync')?.checked,
       showSilence: !!document.getElementById('chkWSilence')?.checked,
@@ -6611,12 +6611,12 @@ const App = (() => {
       try {
         const ok = window.AndroidNative.requestPinWidget(widgetType);
         if (ok) {
-          toast(`Home Screen pin prompt opened for CyberRelay ${widgetType} widget!`, 'success');
+          toast(`Home Screen pin prompt opened for HMD ${widgetType} widget!`, 'success');
           return;
         }
       } catch (e) {}
     }
-    toast(`Long-press your Android Home Screen → Widgets → CyberRelay ${widgetType}`, 'info');
+    toast(`Long-press your Android Home Screen → Widgets → HMD ${widgetType}`, 'info');
   }
 
   // ---------------------------------------------------------------------------
@@ -7785,7 +7785,7 @@ const App = (() => {
     const canvas = document.getElementById('adminQrCanvas');
     if (!canvas) return;
     const link = document.createElement('a');
-    link.download = 'CyberRelay-Access-QR.png';
+    link.download = 'HMD-Access-QR.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
     toast('QR Code PNG downloaded!', 'success');
@@ -8393,7 +8393,7 @@ const App = (() => {
     const extraHrs = ((state.analytics.extraTimeTotalMinutes || 0) / 60.0).toFixed(1);
     const lastHrs = ((state.analytics.lastMonthExtraMinutes || 0) / 60.0).toFixed(1);
     const report = [
-      `=== CYBER-RELAY RTOS MONTH-END BRIEF REPORT ===`,
+      `=== HMD — Human Management Device MONTH-END BRIEF REPORT ===`,
       `Current Month: ${state.analytics.month}`,
       `Total ON Hours: ${state.analytics.totalOnHours.toFixed(1)}h | Total OFF Hours: ${state.analytics.totalOffHours.toFixed(1)}h | Cycles: ${state.analytics.totalCycles}`,
       `Schedule Adherence: ${state.analytics.extraTimeGrantsCount === 0 ? 'STRICTLY FOLLOWED (No Extra Time)' : `EXTRA TIME GRANTED (${state.analytics.extraTimeGrantsCount} times, +${extraHrs}h)`}`,
@@ -8466,9 +8466,9 @@ const App = (() => {
     const urlInput = document.getElementById('appApkUpdateUrl');
     if (!urlInput) return;
     if (preset === 'github') {
-      urlInput.value = 'https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.9-b9-20261214-1755/CyberRelay-RTOS.apk';
+      urlInput.value = 'https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.9-b9-20261214-1755/HMD-RTOS.apk';
     } else if (preset === 'vercel') {
-      urlInput.value = 'https://rtos-esp-8266-relay-management.vercel.app/CyberRelay-RTOS.apk';
+      urlInput.value = 'https://rtos-esp-8266-relay-management.vercel.app/HMD-RTOS.apk';
     }
   }
 
@@ -8496,11 +8496,11 @@ const App = (() => {
   function updateAppFromServer() {
     const urlInput = document.getElementById('appApkUpdateUrl');
     const url = (urlInput && urlInput.value.trim()) ||
-      'https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.9-b9-20261214-1755/CyberRelay-RTOS.apk';
+      'https://github.com/YashGajjar7017/RTOS-Esp8266-Relay-Management/releases/download/v4.1.9-b9-20261214-1755/HMD-RTOS.apk';
     const btn = document.getElementById('btnDirectAppUpdate');
     if (window.AndroidNative && typeof window.AndroidNative.downloadAndInstallApk === 'function') {
       if (typeof window.AndroidNative.canRequestPackageInstalls === 'function' && !window.AndroidNative.canRequestPackageInstalls()) {
-        toast("Please allow 'Install unknown apps' once for CyberRelay, then tap Update again.", 'warning');
+        toast("Please allow 'Install unknown apps' once for HMD, then tap Update again.", 'warning');
         if (typeof window.AndroidNative.openInstallPermissionSettings === 'function') {
           window.AndroidNative.openInstallPermissionSettings();
         }
@@ -8696,7 +8696,7 @@ const App = (() => {
     canvas.height = img.naturalHeight || 480;
     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
     const a = document.createElement('a');
-    a.download = `CyberRelay-Cam-${Date.now()}.png`;
+    a.download = `HMD-Cam-${Date.now()}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
     toast('Camera snapshot saved!', 'success');
@@ -8734,7 +8734,7 @@ const App = (() => {
       const blob = new Blob(_camRecChunks, { type: 'video/webm' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `CyberRelay-LiveRec-${Date.now()}.webm`;
+      a.download = `HMD-LiveRec-${Date.now()}.webm`;
       a.click();
       toast('Live recording saved (.webm)!', 'success');
     };
