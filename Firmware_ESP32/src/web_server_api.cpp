@@ -385,12 +385,11 @@ void WebServerAPI::setupRoutes() {
       if (Update.isRunning()) {
         Update.end(false);
       }
-      uint32_t maxSketchSpace = (ESP.getFreeSketchSpace() - 0x1000) & 0xFFFFF000;
       esp_task_wdt_reset();
-      if (Update.begin(maxSketchSpace)) {
+      if (Update.begin(UPDATE_SIZE_UNKNOWN)) {
         s_otaBegan = true;
-        Serial.printf("[OTA] Stream start '%s' (maxSpace=%u, heap=%u)\n",
-          upload.filename.c_str(), (unsigned)maxSketchSpace, (unsigned)ESP.getFreeHeap());
+        Serial.printf("[OTA] Stream start '%s' (heap=%u)\n",
+          upload.filename.c_str(), (unsigned)ESP.getFreeHeap());
       } else {
         Update.printError(Serial);
       }

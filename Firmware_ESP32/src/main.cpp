@@ -79,7 +79,7 @@ void setup() {
     delay(200);
     Serial.println();
     Serial.println(F("=================================================="));
-    Serial.println(F("   CYBER-RELAY RTOS // ESP8266 MANAGEMENT HUB    "));
+    Serial.println(F("   HMD // HUMAN MANAGEMENT DEVICE (ESP32 RTOS)   "));
     Serial.println(F("=================================================="));
   #endif
 
@@ -97,7 +97,7 @@ void setup() {
   // CloudClient only pauses STA sweeps during prolonged router outages when a SoftAP client is active.
   WiFi.setAutoReconnect(true);
   // ESP32 TX power via WiFi.setTxPower; // (18.5f); // Safe association TX power so router handshake succeeds regardless of Range setting
-  WiFi.setSleepMode(WIFI_NONE_SLEEP);
+  WiFi.setSleep(false);
   WiFi.softAPConfig(
     IPAddress(192, 168, 4, 1),
     IPAddress(192, 168, 4, 1),

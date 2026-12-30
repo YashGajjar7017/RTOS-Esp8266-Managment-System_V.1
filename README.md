@@ -295,3 +295,45 @@ RTOS-Esp8266-Relay-Management/
 3. Launch **HMD — Human Management Device** (connect phone Wi-Fi to **`Xenithra_Tech_Wifi`** for Local AP or keep mobile data on for Cloud mode).
 4. Log in with your account (or Admin **OTP / QR Code** via the Sidebar **OTP & QR Access Desk**) and keep **"Remember session forever"** checked.
 5. Add the **4x4 / 4x6 HMD Widget** from your Android Home Screen widget picker and select your preferred metric mode.
+
+---
+
+## 🚀 Complete New-User Setup Guide (From Zero to Live)
+
+### 1. Choose Your Firmware Folder (`Firmware_ESP8266` or `Firmware_ESP32`)
+- **ESP8266 NodeMCU**: Open `Firmware_ESP8266/` in PlatformIO (or `arduino_sketch/esp8266_relay_rtos/` in Arduino IDE).
+- **ESP32 DevKit V1**: Open `Firmware_ESP32/` in PlatformIO (`esp32dev` target).
+- Edit `include/config.h`:
+  - Set `WIFI_STA_SSID` & `WIFI_STA_PASSWORD` to your home/office Wi-Fi router.
+  - Default SoftAP: **`HMD_Server_AP`** / Password: **`XenOS@123`** (Gateway: `http://192.168.4.1`).
+  - Default MQTT Topic: **`hmd/yash_gajjar_8266`** (or `hmd/yash_gajjar_esp32`).
+
+### 2. Hardware Wiring Pinout
+| Function | ESP8266 Pin | ESP32 GPIO | Notes |
+|---|---|---|---|
+| **Relay 1 (Ola EV Charger)** | `D1` (GPIO5) | `GPIO16` | 7h Sat–Mon / Extra Time Tue–Fri |
+| **TTP223 Touch Sensor** | `D2` (GPIO4) | `GPIO4` | Manual EV trigger / Tamper alarm |
+| **PIR Motion Sensor** | `D3` (GPIO0) | `GPIO13` | Auto-triggers Relay 2 outside light |
+| **Relay 2 (Outside Light)** | `D4` (GPIO2) | `GPIO17` | Gallery / vehicle outside light |
+| **Relay 3 (Water Motor)** | `D5` (GPIO14) | `GPIO18` | Direct 1KL tank water pump gear |
+| **Ultrasonic TRIG (1KL)** | `D6` (GPIO12) | `GPIO19` | Wired HC-SR04 / JSN-SR04T |
+| **Ultrasonic ECHO (1KL)** | `D7` (GPIO13) | `GPIO21` | Wired HC-SR04 / JSN-SR04T |
+| **Piezo Buzzer / Siren** | `D8` (GPIO15) | `GPIO25` | Startup chime & tamper siren |
+| **Relay 4 (ESP32-CAM)** | `D0` (GPIO16) | `GPIO26` | Camera power control |
+| **Current / Voltage** | `A0` (ADC0) | `GPIO34` | ACS712 / Mains sense |
+
+### 3. Wireless Water Tank Slave ESP (Optional)
+If your 1KL water tank is far from the main controller:
+1. Flash `arduino_sketch/esp8266_water_slave/esp8266_water_slave.ino` to a second ESP8266.
+2. Wire HC-SR04/JSN-SR04T to `D6` (TRIG) & `D7` (ECHO).
+3. In the HMD App (**1. Live Water Tank Level**), select **📡 Wireless ESP**. The slave ESP sends readings to `http://192.168.4.1/api/water/slave` and the main ESP forwards them to the Cloud.
+
+### 4. Cloud & Centralized Vercel Setup
+1. Deploy the root repo to **Vercel** (`vercel.json` + `api/`).
+2. Centralized access tokens (`CYBER_VT:...`) are issued and verified by `/api/auth` (`token_issue` / `token_verify`).
+3. Telemetry syncs via **MQTT** (`broker.hivemq.com` / `broker.emqx.io`), **Firebase RTDB**, and **Vercel** (`/api/telemetry`, `/api/heartbeat`).
+
+### 5. Install HMD Android App (`HMD-RTOS.apk`)
+1. Install `HMD-RTOS.apk` (package: `com.yashgajjar.hmd.rtos`, signed with `android_app/hmd_release.keystore`).
+2. Connect via **Local AP** (`HMD_Server_AP`) or **Cloud** (4G/5G anywhere).
+3. When offline or disconnected, all live telemetry values safely reset to **`0`** with no dummy data.

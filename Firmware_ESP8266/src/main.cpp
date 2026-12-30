@@ -79,7 +79,7 @@ void setup() {
     delay(200);
     Serial.println();
     Serial.println(F("=================================================="));
-    Serial.println(F("   CYBER-RELAY RTOS // ESP8266 MANAGEMENT HUB    "));
+    Serial.println(F("   HMD // HUMAN MANAGEMENT DEVICE (ESP8266 RTOS) "));
     Serial.println(F("=================================================="));
   #endif
 

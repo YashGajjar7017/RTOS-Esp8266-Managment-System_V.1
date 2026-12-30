@@ -6383,6 +6383,128 @@ body.theme-apple-liquid-white .ap-serial-pre {
 
 
 
+/* ========================================================================= */
+/* HMD (HUMAN MANAGEMENT DEVICE) // AURORA LIQUID TANK, GRADIENTS & ANIMATIONS */
+/* ========================================================================= */
+@keyframes hmdCardSlideIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes hmdWaveSlide {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes hmdGradientPulse {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+.hmd-card-anim {
+  animation: hmdCardSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.22s ease, box-shadow 0.25s ease;
+}
+
+.hmd-card-anim:hover {
+  transform: translateY(-2px);
+}
+
+.hmd-tank-layout {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+.hmd-tank-visual {
+  position: relative;
+  width: 96px;
+  min-width: 96px;
+  min-height: 152px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid rgba(148, 163, 184, 0.36);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0.45));
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.22), 0 6px 18px rgba(14, 165, 233, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hmd-tank-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.92), rgba(2, 132, 199, 0.96));
+  transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
+}
+
+.hmd-tank-wave {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  width: 200%;
+  height: 18px;
+  background: radial-gradient(circle at 25% 50%, rgba(255, 255, 255, 0.42) 32%, transparent 34%),
+              radial-gradient(circle at 75% 50%, rgba(255, 255, 255, 0.32) 32%, transparent 34%);
+  background-size: 48px 18px;
+  animation: hmdWaveSlide 2.6s linear infinite;
+  opacity: 0.75;
+}
+
+.hmd-tank-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f8fafc;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hmd-tank-overlay strong {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.hmd-tank-overlay span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #bae6fd;
+  margin-top: 2px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb, #06b6d4) !important;
+  background-size: 200% 200% !important;
+  animation: hmdGradientPulse 6s ease infinite;
+}
+
+.btn-green-start {
+  background: linear-gradient(135deg, #10b981, #059669, #14b8a6) !important;
+  background-size: 200% 200% !important;
+  animation: hmdGradientPulse 6s ease infinite;
+}
+
+@media (max-width: 520px) {
+  .hmd-tank-layout {
+    flex-direction: column;
+  }
+  .hmd-tank-visual {
+    width: 100%;
+    min-height: 112px;
+  }
+}
+
 </style>
 </head>
 
@@ -6705,9 +6827,41 @@ body.theme-apple-liquid-white .ap-serial-pre {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
-            <span>Relay Control</span>
+            <span>HMD Overview (1–4)</span>
           </div>
           <span class="nav-badge" id="navRelayBadge">READY</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navWater" onclick="App.switchView('water')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+            <span>Water Tank &amp; AI Model</span>
+          </div>
+          <span class="nav-badge" id="navWaterBadge">0%</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navCamera" onclick="App.switchView('camera')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 7l-7 5 7 5V7z" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            <span>Live Camera &amp; Rec</span>
+          </div>
+          <span class="nav-badge" id="navCameraBadge">OFFLINE</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navMotion" onclick="App.switchView('motion')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="5" r="2" />
+              <path d="M10 22v-6l-2-2 2-5 4 1 2 4-2 2v6" />
+            </svg>
+            <span>Motion &amp; Light (D3)</span>
+          </div>
+          <span class="nav-badge" id="navMotionBadge">CLEAR</span>
         </button>
 
         <button type="button" class="nav-item" id="navTimers" onclick="App.switchView('timers')">
@@ -6730,7 +6884,7 @@ body.theme-apple-liquid-white .ap-serial-pre {
             </svg>
             <span>Analytics &amp; Calendar</span>
           </div>
-          <span class="nav-badge" id="navDutyBadge">16.8%</span>
+          <span class="nav-badge" id="navDutyBadge">0%</span>
         </button>
 
         <button type="button" class="nav-item" id="navUsers" onclick="App.switchView('users')">
@@ -7034,7 +7188,67 @@ body.theme-apple-liquid-white .ap-serial-pre {
             <button type="button" class="glass-button btn-silence" onclick="App.silenceSiren()">Silence Siren</button>
           </div>
 
-          <div class="grid-card glass-card state-hero-card">
+          <!-- 1ST ON OVERVIEW: 1KL (1000L) LIVE WATER TANK (% + FEET ANIMATED FILL) -->
+          <div id="waterTankCard" class="grid-card glass-card hmd-card-anim" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">1. 1KL WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
+                <h2>💧 Live Water Tank Level</h2>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="state-badge badge-idle" id="waterTankStatusBadge">OFFLINE</span>
+                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('water')">History &amp; AI →</button>
+              </div>
+            </div>
+
+            <div class="hmd-tank-layout">
+              <div class="hmd-tank-visual" aria-label="1KL Water Tank Fill">
+                <div class="hmd-tank-liquid" id="waterTankLiquid" style="height: 0%;">
+                  <div class="hmd-tank-wave"></div>
+                </div>
+                <div class="hmd-tank-overlay">
+                  <strong id="waterTankPctBig">0%</strong>
+                  <span id="waterTankFeetBig">0.00 ft</span>
+                </div>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div class="weekly-quota-head">
+                  <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
+                  <strong id="waterTankLitersBadge" class="quota-badge">0 / 1000 L (0%)</strong>
+                </div>
+                <div class="weekly-quota-track" style="margin-top:6px;">
+                  <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 0%;"></div>
+                </div>
+                <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
+                  Waiting for ESP connection (0 data)
+                </div>
+                <div class="quick-power-strip" style="margin-top:8px;">
+                  <div class="qp-pill"><span>DISTANCE</span><strong id="wtDistanceCm">0.0 cm</strong></div>
+                  <div class="qp-pill"><span>DEPTH (FT)</span><strong id="wtWaterDepthFt">0.00 ft</strong></div>
+                  <div class="qp-pill"><span>DEPTH (CM)</span><strong id="wtWaterDepthCm">0.0 cm</strong></div>
+                  <div class="qp-pill"><span>VOLUME</span><strong id="wtVolumeLiters">0 L</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+              <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
+              <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
+              <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF</button>
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
+              </label>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
+            </div>
+          </div>
+
+          <!-- 2ND ON OVERVIEW: RELAY ON/OFF TIMER -->
+          <div class="grid-card glass-card state-hero-card hmd-card-anim">
             <div class="card-header">
               <div class="card-title-group">
                 <span class="eyebrow" id="relayChannelBadge">CHANNEL 1 // PIN D1 (GPIO5)</span>
@@ -7377,80 +7591,17 @@ body.theme-apple-liquid-white .ap-serial-pre {
             </div>
           </div>
 
-          <!-- 1KL (1000L) WATER TANK & DIRECT MOTOR GEAR CARD -->
-          <div id="waterTankCard" class="grid-card glass-card" style="margin-top: 18px;">
+          <!-- 3RD ON OVERVIEW: LIVE CAMERA STATUS & RECORDING -->
+          <div id="cameraLiveCard" class="grid-card glass-card hmd-card-anim" style="margin-top: 18px;">
             <div class="card-header">
               <div class="card-title-group">
-                <span class="eyebrow">1KL (1000L) WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
-                <h2>💧 Water Tank &amp; Motor Control</h2>
+                <span class="eyebrow">3. LIVE CAMERA &amp; RECORDING // RELAY 4 (D0/GPIO16)</span>
+                <h2>📹 Live Camera Status &amp; Rec</h2>
               </div>
-              <span class="state-badge badge-idle" id="waterTankStatusBadge">NORMAL</span>
-            </div>
-            <div class="weekly-quota-box" style="margin-top:6px;">
-              <div class="weekly-quota-head">
-                <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
-                <strong id="waterTankLitersBadge" class="quota-badge">500 / 1000 L (50%)</strong>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="state-badge badge-idle" id="cameraRecBadge">OFFLINE</span>
+                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('camera')">History →</button>
               </div>
-              <div class="weekly-quota-track">
-                <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 50%; background: linear-gradient(90deg,#0284c7,#38bdf8);"></div>
-              </div>
-              <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
-                Mode: Wired Ultrasonic (D6 TRIG / D7 ECHO) • Motor (Relay 3 / D5): OFF
-              </div>
-              <div class="quick-power-strip" style="margin-top:8px;">
-                <div class="qp-pill"><span>SENSOR DIST</span><strong id="wtDistanceCm">60.0 cm</strong></div>
-                <div class="qp-pill"><span>WATER DEPTH</span><strong id="wtWaterDepthCm">60.0 / 120 cm</strong></div>
-                <div class="qp-pill"><span>1KL VOLUME</span><strong id="wtVolumeLiters">500 / 1000 L</strong></div>
-                <div class="qp-pill"><span>SENSOR LINK</span><strong id="wtSensorLink">Wired D6/D7</strong></div>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
-              <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
-              <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
-              <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF (Tap to ON)</button>
-              <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
-              </label>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
-              <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
-            </div>
-          </div>
-
-          <!-- GALLERY OUTSIDE LIGHT & D3 MOTION SENSOR CARD -->
-          <div id="motionLightCard" class="grid-card glass-card" style="margin-top: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">GALLERY OUTSIDE LIGHT // D3 (GPIO0) PIR -> RELAY 2 (D4)</span>
-                <h2>🚶 Motion Sensor &amp; Vehicle Light</h2>
-              </div>
-              <span class="state-badge badge-idle" id="motionStatusBadge">CLEAR</span>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
-              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Gallery Light: OFF</button>
-              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
-                </label>
-              </div>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
-              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
-            </div>
-          </div>
-
-          <!-- ESP32-CAM LIVE RECORDING & COMPACT PCB PINOUT CARD -->
-          <div id="cameraLiveCard" class="grid-card glass-card" style="margin-top: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">LIVE CAMERA &amp; RECORDING // RELAY 4 (D0/GPIO16)</span>
-                <h2>📹 ESP Camera Live Stream</h2>
-              </div>
-              <span class="state-badge badge-idle" id="cameraRecBadge">STANDBY</span>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
               <button type="button" id="btnCameraPower" class="glass-button btn-secondary" onclick="App.toggleCameraPower()">⚡ Cam Power (D0): OFF</button>
@@ -7464,12 +7615,38 @@ body.theme-apple-liquid-white .ap-serial-pre {
               <img id="cameraStreamImg" alt="ESP Camera Stream" style="width:100%; max-height:220px; object-fit:contain; display:none;" crossorigin="anonymous">
               <canvas id="cameraRecordCanvas" style="display:none;"></canvas>
               <div id="cameraPlaceholder" style="padding:20px; font-size:0.78rem; color:var(--text-muted);">
-                Tap <strong>Connect Stream</strong> to view live ESP32-CAM feed &amp; record video locally.
+                Camera status: <strong>OFFLINE</strong>. Tap <strong>Connect Stream</strong> to view &amp; record live.
               </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
               <button type="button" id="btnCameraRecord" class="glass-button btn-danger" onclick="App.toggleCameraRecording()">⏺ Start Recording</button>
-              <span id="cameraPinMapSummary" style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">PCB Pins: D0 Cam • D1 Ola • D2 Touch • D3 PIR • D4 Light • D5 Motor • D6/D7 Tank • D8 Buzz</span>
+              <span id="cameraPinMapSummary" style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">Pins: D0 Cam • D1 Ola • D2 Touch • D3 PIR • D4 Light • D5 Motor • D6/D7 Tank • D8 Buzz</span>
+            </div>
+          </div>
+
+          <!-- 4TH ON OVERVIEW: MOTION SENSOR OF OUTSIDE LIGHT -->
+          <div id="motionLightCard" class="grid-card glass-card hmd-card-anim" style="margin-top: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">4. OUTSIDE LIGHT MOTION SENSOR // D3 (GPIO0) -> RELAY 2 (D4)</span>
+                <h2>🚶 Motion Sensor &amp; Outside Light</h2>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="state-badge badge-idle" id="motionStatusBadge">OFFLINE</span>
+                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('motion')">History →</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Outside Light: OFF</button>
+              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
+                </label>
+              </div>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
             </div>
           </div>
 
@@ -7585,6 +7762,122 @@ body.theme-apple-liquid-white .ap-serial-pre {
               <button type="button" class="glass-button btn-secondary" onclick="App.switchView('widgets')" style="padding:8px 14px; font-size:0.78rem;">
                 <span>🧩 Open Widgets &amp; Gadgets Dock &rarr;</span>
               </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- DEDICATED PAGE: WATER TANK DAILY HISTORY & END-OF-MONTH AI MODEL    -->
+        <!-- =================================================================== -->
+        <section id="viewWater" class="view-page">
+          <div class="grid-card glass-card hmd-card-anim">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">1KL WATER TANK // ALL-DAY HISTORY &amp; MONTH-END CAPACITY MODEL</span>
+                <h2>💧 Daily Water Status &amp; Average Liters Model</h2>
+              </div>
+              <button type="button" class="glass-button btn-primary" onclick="App.trainWaterMonthModel()">🧠 Train Month-End Model</button>
+            </div>
+            <div class="analytics-metrics-grid" style="margin-top:10px;">
+              <div class="metric-box box-on">
+                <span class="eyebrow">LIVE LEVEL</span>
+                <div class="metric-data"><span class="metric-num" id="vwPagePct">0</span><span class="metric-unit">%</span></div>
+                <span class="metric-label" id="vwPageFeet">0.00 ft</span>
+              </div>
+              <div class="metric-box box-off">
+                <span class="eyebrow">AVG DAILY CAPACITY</span>
+                <div class="metric-data"><span class="metric-num" id="vwModelAvgLiters">0</span><span class="metric-unit">L/day</span></div>
+                <span class="metric-label" id="vwModelDaysCount">0 days logged</span>
+              </div>
+              <div class="metric-box box-cycles">
+                <span class="eyebrow">MONTH-END PREDICTION</span>
+                <div class="metric-data"><span class="metric-num" id="vwModelPredictedLiters">0</span><span class="metric-unit">L avg</span></div>
+                <span class="metric-label" id="vwModelTrendLabel">Train model at month end</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Avg Level</th><th>Avg Liters</th><th>Depth (ft)</th><th>Samples</th></tr>
+                </thead>
+                <tbody id="waterHistoryBody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No water history recorded yet (0 data).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- DEDICATED PAGE: LIVE CAMERA HISTORY & RECORDINGS                    -->
+        <!-- =================================================================== -->
+        <section id="viewCamera" class="view-page">
+          <div class="grid-card glass-card hmd-card-anim">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">ESP32-CAM // LIVE STATUS &amp; RECORDING LOG</span>
+                <h2>📹 Camera Activity &amp; Recording History</h2>
+              </div>
+              <button type="button" class="glass-button btn-primary" onclick="App.trainCameraMonthModel()">🧠 Summarize Month</button>
+            </div>
+            <div class="analytics-metrics-grid" style="margin-top:10px;">
+              <div class="metric-box box-on">
+                <span class="eyebrow">CAMERA STATUS</span>
+                <div class="metric-data"><span class="metric-num" id="vcPageStatus">OFFLINE</span></div>
+                <span class="metric-label">Relay 4 (D0)</span>
+              </div>
+              <div class="metric-box box-cycles">
+                <span class="eyebrow">RECORDINGS / SNAPS</span>
+                <div class="metric-data"><span class="metric-num" id="vcPageTotalRecs">0</span></div>
+                <span class="metric-label">Logged Sessions</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date &amp; Time</th><th>Event</th><th>Status</th><th>Details</th></tr>
+                </thead>
+                <tbody id="cameraHistoryBody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No camera sessions recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- DEDICATED PAGE: MOTION SENSOR & OUTSIDE LIGHT HISTORY               -->
+        <!-- =================================================================== -->
+        <section id="viewMotion" class="view-page">
+          <div class="grid-card glass-card hmd-card-anim">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">D3 PIR MOTION // OUTSIDE LIGHT DAILY HISTORY</span>
+                <h2>🚶 Motion Sensor &amp; Light Usage Log</h2>
+              </div>
+              <button type="button" class="glass-button btn-primary" onclick="App.trainMotionMonthModel()">🧠 Avg Triggers Model</button>
+            </div>
+            <div class="analytics-metrics-grid" style="margin-top:10px;">
+              <div class="metric-box box-on">
+                <span class="eyebrow">D3 MOTION</span>
+                <div class="metric-data"><span class="metric-num" id="vmPageStatus">0</span></div>
+                <span class="metric-label" id="vmPageLightState">Outside Light: OFF</span>
+              </div>
+              <div class="metric-box box-cycles">
+                <span class="eyebrow">AVG TRIGGERS / DAY</span>
+                <div class="metric-data"><span class="metric-num" id="vmModelAvgTriggers">0</span></div>
+                <span class="metric-label" id="vmModelDaysCount">0 days logged</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Motion Triggers</th><th>Light ON Time</th><th>Last Trigger</th></tr>
+                </thead>
+                <tbody id="motionHistoryBody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No motion events recorded yet.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -7730,7 +8023,7 @@ body.theme-apple-liquid-white .ap-serial-pre {
               <div class="metric-box box-on">
                 <div class="metric-icon">⚡</div>
                 <div class="metric-data">
-                  <span class="metric-num" id="anTotalOnHours">48.5</span>
+                  <span class="metric-num" id="anTotalOnHours">0.0</span>
                   <span class="metric-unit">hours ON</span>
                 </div>
                 <span class="metric-label">Total Switch Energized</span>
@@ -7739,7 +8032,7 @@ body.theme-apple-liquid-white .ap-serial-pre {
               <div class="metric-box box-off">
                 <div class="metric-icon">💤</div>
                 <div class="metric-data">
-                  <span class="metric-num" id="anTotalOffHours">240.2</span>
+                  <span class="metric-num" id="anTotalOffHours">0.0</span>
                   <span class="metric-unit">hours OFF</span>
                 </div>
                 <span class="metric-label">Total Inactive / Lockout</span>
@@ -7748,7 +8041,7 @@ body.theme-apple-liquid-white .ap-serial-pre {
               <div class="metric-box box-cycles">
                 <div class="metric-icon">🔄</div>
                 <div class="metric-data">
-                  <span class="metric-num" id="anTotalCycles">6</span>
+                  <span class="metric-num" id="anTotalCycles">0</span>
                   <span class="metric-unit">cycles</span>
                 </div>
                 <span class="metric-label">Completed Runs</span>
@@ -10497,7 +10790,10 @@ const App = (() => {
   function switchView(viewKey) {
     state.activeView = viewKey;
     const views = {
-      'control': { title: '⚡ Relay Control', subtitle: 'ESP8266 Channel 1 & Hardware Timers' },
+      'control': { title: '⚡ HMD Overview (1–4)', subtitle: '1. Water Tank • 2. Relay Timer • 3. Live Camera • 4. Motion Light' },
+      'water': { title: '💧 1KL Water Tank & AI Model', subtitle: 'All-Day Level History & End-of-Month Average Capacity Predictor' },
+      'camera': { title: '📹 Live Camera & Recordings', subtitle: 'ESP32-CAM Live Status, Snapshots & Session History' },
+      'motion': { title: '🚶 Motion Sensor & Outside Light', subtitle: 'D3 PIR Triggers, Relay 2 Light & Daily Activity Log' },
       'timers': { title: '⏱️ Timer Calibrations', subtitle: 'Duty Cycle & Lockout Cooldown Tuning' },
       'analytics': { title: '📊 Monthly Analytics', subtitle: 'Comprehensive Usage & Duty Ratio' },
       'users': { title: '👥 User Accounts & Access', subtitle: 'Predefined Credentials & Admin Controls' },
@@ -10536,6 +10832,12 @@ const App = (() => {
         fetchCalendarFromEsp(true);
       }
       renderCalendar();
+    } else if (viewKey === 'water') {
+      renderWaterHistoryPage();
+    } else if (viewKey === 'camera') {
+      renderCameraHistoryPage();
+    } else if (viewKey === 'motion') {
+      renderMotionHistoryPage();
     } else if (viewKey === 'cloud') {
       renderCloudLogs();
     } else if (viewKey === 'console') {
@@ -18105,79 +18407,287 @@ const App = (() => {
   let _camRecRaf = 0;
 
   function updatePeripheralsUI() {
-    const wt = state.waterTank || {};
-    const pct = Math.max(0, Math.min(100, parseFloat(wt.percent !== undefined ? wt.percent : 50)));
+    const isOnline = !!state.connected;
+    const wt = isOnline ? (state.waterTank || {}) : {};
+    const pct = isOnline ? Math.max(0, Math.min(100, parseFloat(wt.percent !== undefined ? wt.percent : 0))) : 0;
     const cap = parseFloat(wt.capacityLiters || 1000);
-    const liters = Math.round(wt.liters !== undefined ? wt.liters : (cap * pct / 100));
+    const liters = isOnline ? Math.round(wt.liters !== undefined ? wt.liters : (cap * pct / 100)) : 0;
     const mode = wt.mode || 'wired';
-    const motorOn = wt.motorOn === true;
+    const motorOn = isOnline && wt.motorOn === true;
+    const distCm = isOnline ? parseFloat(wt.distanceCm !== undefined ? wt.distanceCm : 0) : 0;
+    const tankH = parseFloat(wt.tankHeightCm !== undefined ? wt.tankHeightCm : 120.0);
+    const depthCm = isOnline && distCm > 0 ? Math.max(0, tankH - distCm) : (isOnline ? (tankH * pct / 100) : 0);
+    const depthFt = depthCm / 30.48;
 
     const badge = document.getElementById('waterTankStatusBadge');
     const lbl = document.getElementById('waterTankModeLabel');
     const lBadge = document.getElementById('waterTankLitersBadge');
     const bar = document.getElementById('waterTankFillBar');
+    const liq = document.getElementById('waterTankLiquid');
+    const pctBig = document.getElementById('waterTankPctBig');
+    const ftBig = document.getElementById('waterTankFeetBig');
     const sub = document.getElementById('waterSlaveStatusText');
     const btnWired = document.getElementById('btnWaterModeWired');
     const btnWireless = document.getElementById('btnWaterModeWireless');
     const btnMotor = document.getElementById('btnWaterMotorGear');
     const chkAuto = document.getElementById('checkWaterAutoPump');
 
-    if (badge) badge.textContent = wt.status || 'NORMAL';
+    if (badge) badge.textContent = isOnline ? (wt.status || 'NORMAL') : 'OFFLINE';
     if (lbl) lbl.textContent = mode === 'wireless' ? '📡 Wireless Slave ESP' : '🔌 Wired Ultrasonic (D6/D7)';
     if (lBadge) lBadge.textContent = `${liters} / ${Math.round(cap)} L (${Math.round(pct)}%)`;
     if (bar) bar.style.width = `${pct}%`;
 
-    const distCm = parseFloat(wt.distanceCm !== undefined ? wt.distanceCm : 60.0);
-    const tankH = parseFloat(wt.tankHeightCm !== undefined ? wt.tankHeightCm : 120.0);
-    const depthCm = Math.max(0, tankH - distCm);
+    const liqGrad = pct < 20
+      ? 'linear-gradient(180deg, rgba(248,113,113,0.92), rgba(220,38,38,0.96))'
+      : pct < 40
+        ? 'linear-gradient(180deg, rgba(251,191,36,0.92), rgba(217,119,6,0.96))'
+        : pct >= 85
+          ? 'linear-gradient(180deg, rgba(52,211,153,0.92), rgba(5,150,105,0.96))'
+          : 'linear-gradient(180deg, rgba(56,189,248,0.92), rgba(2,132,199,0.96))';
+    if (liq) {
+      liq.style.height = `${pct}%`;
+      liq.style.background = liqGrad;
+    }
+    if (pctBig) pctBig.textContent = `${Math.round(pct)}%`;
+    if (ftBig) ftBig.textContent = `${depthFt.toFixed(2)} ft`;
+
     const elDist = document.getElementById('wtDistanceCm');
+    const elDepthFt = document.getElementById('wtWaterDepthFt');
     const elDepth = document.getElementById('wtWaterDepthCm');
     const elVol = document.getElementById('wtVolumeLiters');
-    const elLink = document.getElementById('wtSensorLink');
     if (elDist) elDist.textContent = `${distCm.toFixed(1)} cm`;
-    if (elDepth) elDepth.textContent = `${depthCm.toFixed(1)} / ${Math.round(tankH)} cm`;
-    if (elVol) elVol.textContent = `${liters} / ${Math.round(cap)} L`;
-    if (elLink) elLink.textContent = mode === 'wireless'
-      ? (wt.slaveOnline ? `Slave (${wt.slaveRssi || -65} dBm)` : 'Slave Offline')
-      : 'Wired D6/D7';
+    if (elDepthFt) elDepthFt.textContent = `${depthFt.toFixed(2)} ft`;
+    if (elDepth) elDepth.textContent = `${depthCm.toFixed(1)} cm`;
+    if (elVol) elVol.textContent = `${liters} L`;
+
     if (sub) {
-      const slaveTxt = mode === 'wireless'
-        ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || -65} dBm)` : 'Waiting for Wireless Slave ESP...')
-        : 'Wired HC-SR04 (D6/D7)';
-      sub.textContent = `Mode: ${slaveTxt} • Motor (Relay 3 / D5): ${motorOn ? 'ON' : 'OFF'}`;
+      if (!isOnline) {
+        sub.textContent = 'Offline / No ESP data — all values 0';
+      } else {
+        const slaveTxt = mode === 'wireless'
+          ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || 0} dBm)` : 'Waiting for Wireless Slave ESP...')
+          : 'Wired HC-SR04 (D6/D7)';
+        sub.textContent = `Mode: ${slaveTxt} • Motor (Relay 3 / D5): ${motorOn ? 'ON' : 'OFF'}`;
+      }
     }
     if (btnWired) btnWired.className = 'glass-button ' + (mode === 'wired' ? 'btn-primary' : 'btn-secondary');
     if (btnWireless) btnWireless.className = 'glass-button ' + (mode === 'wireless' ? 'btn-primary' : 'btn-secondary');
     if (btnMotor) {
       btnMotor.className = 'glass-button ' + (motorOn ? 'btn-danger' : 'btn-green-start');
-      btnMotor.textContent = motorOn ? '⚙️ Water Motor: ON (Tap to OFF)' : '⚙️ Water Motor: OFF (Tap to ON)';
+      btnMotor.textContent = motorOn ? '⚙️ Water Motor: ON' : '⚙️ Water Motor: OFF';
     }
     if (chkAuto && wt.autoPump !== undefined) chkAuto.checked = !!wt.autoPump;
+    const nwBadge = document.getElementById('navWaterBadge');
+    if (nwBadge) nwBadge.textContent = `${Math.round(pct)}%`;
 
-    // Motion & Gallery Light (D3 PIR -> Relay 2 / D4)
-    const ml = state.motionLight || {};
+    if (isOnline && (liters > 0 || distCm > 0)) {
+      recordWaterSample(pct, liters, depthFt);
+    }
+
+    // Motion & Outside Light (D3 PIR -> Relay 2 / D4)
+    const ml = isOnline ? (state.motionLight || {}) : {};
     const mBadge = document.getElementById('motionStatusBadge');
     const btnLight = document.getElementById('btnGalleryLightToggle');
     const chkMot = document.getElementById('checkMotionAutoLight');
+    const motionDetected = isOnline && !!ml.motionDetected;
+    const r2On = isOnline && ml.relay2Active === true;
     if (mBadge) {
-      mBadge.textContent = ml.motionDetected ? '🟠 MOTION' : 'CLEAR';
-      mBadge.className = 'state-badge ' + (ml.motionDetected ? 'badge-active' : 'badge-idle');
+      mBadge.textContent = !isOnline ? 'OFFLINE' : (motionDetected ? '🟠 MOTION' : 'CLEAR');
+      mBadge.className = 'state-badge ' + (motionDetected ? 'badge-active' : 'badge-idle');
     }
     if (btnLight) {
-      const r2On = ml.relay2Active === true;
       btnLight.className = 'glass-button ' + (r2On ? 'btn-warning' : 'btn-secondary');
-      btnLight.textContent = r2On ? '💡 Gallery Light: ON' : '💡 Gallery Light: OFF';
+      btnLight.textContent = r2On ? '💡 Outside Light: ON' : '💡 Outside Light: OFF';
     }
     if (chkMot && ml.autoLight !== undefined) chkMot.checked = !!ml.autoLight;
+    const nmBadge = document.getElementById('navMotionBadge');
+    if (nmBadge) nmBadge.textContent = !isOnline ? '0' : (motionDetected ? 'MOTION' : 'CLEAR');
+    if (motionDetected && !state._lastMotionLogged) {
+      state._lastMotionLogged = true;
+      recordMotionEvent(r2On);
+    } else if (!motionDetected) {
+      state._lastMotionLogged = false;
+    }
 
-    // Camera Power (Relay 4 / D0)
-    const cam = state.camera || {};
+    // Camera Power (Relay 4 / D0) & Live Status
+    const cam = isOnline ? (state.camera || {}) : {};
     const btnCamPwr = document.getElementById('btnCameraPower');
+    const camBadge = document.getElementById('cameraRecBadge');
+    const ncBadge = document.getElementById('navCameraBadge');
+    const imgEl = document.getElementById('cameraStreamImg');
+    const streamLive = !!(imgEl && imgEl.style.display !== 'none');
+    const pOn = isOnline && cam.powerOn === true;
     if (btnCamPwr) {
-      const pOn = cam.powerOn === true;
       btnCamPwr.className = 'glass-button ' + (pOn ? 'btn-green-start' : 'btn-secondary');
       btnCamPwr.textContent = pOn ? '⚡ Cam Power (D0): ON' : '⚡ Cam Power (D0): OFF';
     }
+    const isRec = !!(_camRecorder && _camRecorder.state === 'recording');
+    if (camBadge && !isRec) {
+      camBadge.textContent = !isOnline ? 'OFFLINE' : (streamLive ? '● LIVE' : (pOn ? 'READY' : 'STANDBY'));
+      camBadge.className = 'state-badge ' + (streamLive ? 'badge-active' : 'badge-idle');
+    }
+    if (ncBadge) ncBadge.textContent = isRec ? 'REC' : (streamLive ? 'LIVE' : (pOn ? 'ON' : 'OFFLINE'));
+
+    if (state.activeView === 'water') renderWaterHistoryPage();
+    if (state.activeView === 'camera') renderCameraHistoryPage();
+    if (state.activeView === 'motion') renderMotionHistoryPage();
+  }
+
+  function todayYmdStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function recordWaterSample(pct, liters, depthFt) {
+    try {
+      const hist = JSON.parse(localStorage.getItem('hmd_water_history') || '{}');
+      const ymd = todayYmdStr();
+      const cur = hist[ymd] || { d: ymd, sumPct: 0, sumL: 0, sumFt: 0, n: 0 };
+      cur.sumPct += pct;
+      cur.sumL += liters;
+      cur.sumFt += depthFt;
+      cur.n += 1;
+      hist[ymd] = cur;
+      localStorage.setItem('hmd_water_history', JSON.stringify(hist));
+    } catch (e) {}
+  }
+
+  function recordMotionEvent(lightOn) {
+    try {
+      const hist = JSON.parse(localStorage.getItem('hmd_motion_history') || '{}');
+      const ymd = todayYmdStr();
+      const cur = hist[ymd] || { d: ymd, triggers: 0, lightSec: 0, last: '' };
+      cur.triggers += 1;
+      if (lightOn) cur.lightSec += 120;
+      cur.last = new Date().toLocaleTimeString();
+      hist[ymd] = cur;
+      localStorage.setItem('hmd_motion_history', JSON.stringify(hist));
+    } catch (e) {}
+  }
+
+  function recordCameraEvent(evt, status, details) {
+    try {
+      const logs = JSON.parse(localStorage.getItem('hmd_camera_history') || '[]');
+      logs.unshift({ ts: new Date().toLocaleString(), evt, status, details });
+      if (logs.length > 50) logs.length = 50;
+      localStorage.setItem('hmd_camera_history', JSON.stringify(logs));
+    } catch (e) {}
+  }
+
+  function renderWaterHistoryPage() {
+    const hist = JSON.parse(localStorage.getItem('hmd_water_history') || '{}');
+    const rows = Object.values(hist).sort((a, b) => (b.d > a.d ? 1 : -1));
+    const isOnline = !!state.connected;
+    const wt = isOnline ? (state.waterTank || {}) : {};
+    const pct = isOnline ? Math.round(parseFloat(wt.percent || 0)) : 0;
+    const dist = isOnline ? parseFloat(wt.distanceCm || 0) : 0;
+    const tankH = parseFloat(wt.tankHeightCm || 120);
+    const ft = isOnline && dist > 0 ? Math.max(0, tankH - dist) / 30.48 : 0;
+
+    const elP = document.getElementById('vwPagePct');
+    const elF = document.getElementById('vwPageFeet');
+    if (elP) elP.textContent = pct;
+    if (elF) elF.textContent = `${ft.toFixed(2)} ft`;
+
+    const body = document.getElementById('waterHistoryBody');
+    if (body) {
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No water history recorded yet (0 data).</td></tr>';
+      } else {
+        body.innerHTML = rows.map(r => {
+          const avgP = r.n ? (r.sumPct / r.n).toFixed(1) : '0.0';
+          const avgL = r.n ? Math.round(r.sumL / r.n) : 0;
+          const avgFt = r.n ? (r.sumFt / r.n).toFixed(2) : '0.00';
+          return `<tr><td>${r.d}</td><td>${avgP}%</td><td><strong>${avgL} L</strong></td><td>${avgFt} ft</td><td>${r.n}</td></tr>`;
+        }).join('');
+      }
+    }
+    trainWaterMonthModel(true);
+  }
+
+  function trainWaterMonthModel(silent = false) {
+    const hist = JSON.parse(localStorage.getItem('hmd_water_history') || '{}');
+    const rows = Object.values(hist).sort((a, b) => (a.d > b.d ? 1 : -1));
+    const n = rows.length;
+    const avgDailyL = n ? Math.round(rows.reduce((acc, r) => acc + (r.sumL / Math.max(1, r.n)), 0) / n) : 0;
+    let predL = avgDailyL;
+    if (n >= 2) {
+      const ys = rows.map(r => r.sumL / Math.max(1, r.n));
+      const meanX = (n - 1) / 2;
+      const meanY = avgDailyL;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (i - meanX) * (ys[i] - meanY);
+        den += (i - meanX) * (i - meanX);
+      }
+      const slope = den > 0 ? (num / den) : 0;
+      predL = Math.max(0, Math.min(1000, Math.round(meanY + slope * 15)));
+    }
+    const elAvg = document.getElementById('vwModelAvgLiters');
+    const elDays = document.getElementById('vwModelDaysCount');
+    const elPred = document.getElementById('vwModelPredictedLiters');
+    const elTrend = document.getElementById('vwModelTrendLabel');
+    if (elAvg) elAvg.textContent = avgDailyL;
+    if (elDays) elDays.textContent = `${n} days logged`;
+    if (elPred) elPred.textContent = predL;
+    if (elTrend) elTrend.textContent = n ? `Trained on ${n} days (${predL >= avgDailyL ? '↑' : '↓'} trend)` : 'No data yet (0)';
+    if (!silent) toast(`Month-End Water Model trained: Avg ${avgDailyL} L/day, Predicted ${predL} L`, 'success');
+  }
+
+  function renderCameraHistoryPage() {
+    const logs = JSON.parse(localStorage.getItem('hmd_camera_history') || '[]');
+    const isOnline = !!state.connected;
+    const imgEl = document.getElementById('cameraStreamImg');
+    const live = !!(imgEl && imgEl.style.display !== 'none');
+    const elSt = document.getElementById('vcPageStatus');
+    const elTot = document.getElementById('vcPageTotalRecs');
+    if (elSt) elSt.textContent = !isOnline ? 'OFFLINE' : (live ? 'LIVE' : 'STANDBY');
+    if (elTot) elTot.textContent = logs.length;
+    const body = document.getElementById('cameraHistoryBody');
+    if (body) {
+      if (!logs.length) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No camera sessions recorded yet.</td></tr>';
+      } else {
+        body.innerHTML = logs.map(l => `<tr><td>${escapeHtml(l.ts)}</td><td>${escapeHtml(l.evt)}</td><td>${escapeHtml(l.status)}</td><td>${escapeHtml(l.details)}</td></tr>`).join('');
+      }
+    }
+  }
+
+  function trainCameraMonthModel() {
+    const logs = JSON.parse(localStorage.getItem('hmd_camera_history') || '[]');
+    toast(`Camera Monthly Summary: ${logs.length} stream/recording events logged.`, 'info');
+  }
+
+  function renderMotionHistoryPage() {
+    const hist = JSON.parse(localStorage.getItem('hmd_motion_history') || '{}');
+    const rows = Object.values(hist).sort((a, b) => (b.d > a.d ? 1 : -1));
+    const isOnline = !!state.connected;
+    const ml = isOnline ? (state.motionLight || {}) : {};
+    const elSt = document.getElementById('vmPageStatus');
+    const elLs = document.getElementById('vmPageLightState');
+    if (elSt) elSt.textContent = isOnline ? (ml.motionDetected ? 'DETECTED' : 'CLEAR') : '0';
+    if (elLs) elLs.textContent = `Outside Light: ${(isOnline && ml.relay2Active) ? 'ON' : 'OFF'}`;
+    const body = document.getElementById('motionHistoryBody');
+    if (body) {
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No motion events recorded yet.</td></tr>';
+      } else {
+        body.innerHTML = rows.map(r => `<tr><td>${r.d}</td><td><strong>${r.triggers}</strong></td><td>${Math.round((r.lightSec || 0) / 60)} min</td><td>${escapeHtml(r.last || '--')}</td></tr>`).join('');
+      }
+    }
+    trainMotionMonthModel(true);
+  }
+
+  function trainMotionMonthModel(silent = false) {
+    const hist = JSON.parse(localStorage.getItem('hmd_motion_history') || '{}');
+    const rows = Object.values(hist);
+    const n = rows.length;
+    const avgT = n ? Math.round(rows.reduce((a, r) => a + (r.triggers || 0), 0) / n) : 0;
+    const elA = document.getElementById('vmModelAvgTriggers');
+    const elD = document.getElementById('vmModelDaysCount');
+    if (elA) elA.textContent = avgT;
+    if (elD) elD.textContent = `${n} days logged`;
+    if (!silent) toast(`Motion Month Model: Avg ${avgT} triggers/day across ${n} days`, 'success');
   }
 
   async function sendPeripheralCmd(localAction, cloudAction, payload) {
@@ -18245,12 +18755,16 @@ const App = (() => {
       img.style.display = 'block';
       if (ph) ph.style.display = 'none';
       if (btn) btn.textContent = '⏹ Stop Stream';
+      recordCameraEvent('Stream', 'LIVE', url);
+      updatePeripheralsUI();
       toast('Connecting to ESP32-CAM live stream...', 'info');
     } else {
       img.src = '';
       img.style.display = 'none';
       if (ph) ph.style.display = 'block';
       if (btn) btn.textContent = '▶ Connect Stream';
+      recordCameraEvent('Stream', 'STOPPED', 'Disconnected');
+      updatePeripheralsUI();
     }
   }
 
@@ -18268,6 +18782,7 @@ const App = (() => {
     a.download = `HMD-Cam-${Date.now()}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
+    recordCameraEvent('Snapshot', 'SAVED', a.download);
     toast('Camera snapshot saved!', 'success');
   }
 
@@ -18305,9 +18820,12 @@ const App = (() => {
       a.href = URL.createObjectURL(blob);
       a.download = `HMD-LiveRec-${Date.now()}.webm`;
       a.click();
+      recordCameraEvent('Recording', 'SAVED', a.download);
+      updatePeripheralsUI();
       toast('Live recording saved (.webm)!', 'success');
     };
     _camRecorder.start();
+    recordCameraEvent('Recording', 'STARTED', 'WebM 15fps');
     if (btn) btn.textContent = '⏹ Stop & Save Video';
     if (badge) { badge.textContent = '● REC'; badge.className = 'state-badge badge-lockout'; }
     toast('Live recording started!', 'success');
@@ -18316,6 +18834,9 @@ const App = (() => {
   // Public Interface
   return {
     init,
+    trainWaterMonthModel,
+    trainCameraMonthModel,
+    trainMotionMonthModel,
     setWaterMode,
     toggleWaterMotor,
     saveWaterConfig,

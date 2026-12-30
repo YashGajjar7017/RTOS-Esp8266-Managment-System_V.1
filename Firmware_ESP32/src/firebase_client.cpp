@@ -94,7 +94,7 @@ void FirebaseClient::syncToFirebase() {
 #if ENABLE_FIREBASE_BEARSSL
   WiFiClientSecure client;
   client.setInsecure(); // Allows fast HTTPS without maintaining dynamic root certificates
-  client.setBufferSizes(2048, 512); // Lower RAM footprint; safe alongside heap guard
+  client.setInsecure(); // ESP32 TLS client
   
   HTTPClient http;
   http.setTimeout(2500);
@@ -155,7 +155,7 @@ void FirebaseClient::pollFirebaseCommands() {
 #if ENABLE_FIREBASE_BEARSSL
   WiFiClientSecure client;
   client.setInsecure();
-  client.setBufferSizes(4096, 512); // CRITICAL ESP8266 RAM optimization
+  client.setInsecure(); // ESP32 TLS client
   
   HTTPClient http;
   http.setTimeout(4500);

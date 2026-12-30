@@ -334,9 +334,41 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
-            <span>Relay Control</span>
+            <span>HMD Overview (1–4)</span>
           </div>
           <span class="nav-badge" id="navRelayBadge">READY</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navWater" onclick="App.switchView('water')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+            <span>Water Tank &amp; AI Model</span>
+          </div>
+          <span class="nav-badge" id="navWaterBadge">0%</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navCamera" onclick="App.switchView('camera')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 7l-7 5 7 5V7z" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            <span>Live Camera &amp; Rec</span>
+          </div>
+          <span class="nav-badge" id="navCameraBadge">OFFLINE</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navMotion" onclick="App.switchView('motion')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="5" r="2" />
+              <path d="M10 22v-6l-2-2 2-5 4 1 2 4-2 2v6" />
+            </svg>
+            <span>Motion &amp; Light (D3)</span>
+          </div>
+          <span class="nav-badge" id="navMotionBadge">CLEAR</span>
         </button>
 
         <button type="button" class="nav-item" id="navTimers" onclick="App.switchView('timers')">
@@ -359,7 +391,7 @@
             </svg>
             <span>Analytics &amp; Calendar</span>
           </div>
-          <span class="nav-badge" id="navDutyBadge">16.8%</span>
+          <span class="nav-badge" id="navDutyBadge">0%</span>
         </button>
 
         <button type="button" class="nav-item" id="navUsers" onclick="App.switchView('users')">
@@ -663,7 +695,67 @@
             <button type="button" class="glass-button btn-silence" onclick="App.silenceSiren()">Silence Siren</button>
           </div>
 
-          <div class="grid-card glass-card state-hero-card">
+          <!-- 1ST ON OVERVIEW: 1KL (1000L) LIVE WATER TANK (% + FEET ANIMATED FILL) -->
+          <div id="waterTankCard" class="grid-card glass-card hmd-card-anim" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">1. 1KL WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
+                <h2>💧 Live Water Tank Level</h2>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="state-badge badge-idle" id="waterTankStatusBadge">OFFLINE</span>
+                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('water')">History &amp; AI →</button>
+              </div>
+            </div>
+
+            <div class="hmd-tank-layout">
+              <div class="hmd-tank-visual" aria-label="1KL Water Tank Fill">
+                <div class="hmd-tank-liquid" id="waterTankLiquid" style="height: 0%;">
+                  <div class="hmd-tank-wave"></div>
+                </div>
+                <div class="hmd-tank-overlay">
+                  <strong id="waterTankPctBig">0%</strong>
+                  <span id="waterTankFeetBig">0.00 ft</span>
+                </div>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div class="weekly-quota-head">
+                  <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
+                  <strong id="waterTankLitersBadge" class="quota-badge">0 / 1000 L (0%)</strong>
+                </div>
+                <div class="weekly-quota-track" style="margin-top:6px;">
+                  <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 0%;"></div>
+                </div>
+                <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
+                  Waiting for ESP connection (0 data)
+                </div>
+                <div class="quick-power-strip" style="margin-top:8px;">
+                  <div class="qp-pill"><span>DISTANCE</span><strong id="wtDistanceCm">0.0 cm</strong></div>
+                  <div class="qp-pill"><span>DEPTH (FT)</span><strong id="wtWaterDepthFt">0.00 ft</strong></div>
+                  <div class="qp-pill"><span>DEPTH (CM)</span><strong id="wtWaterDepthCm">0.0 cm</strong></div>
+                  <div class="qp-pill"><span>VOLUME</span><strong id="wtVolumeLiters">0 L</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+              <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
+              <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
+              <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF</button>
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
+              </label>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
+            </div>
+          </div>
+
+          <!-- 2ND ON OVERVIEW: RELAY ON/OFF TIMER -->
+          <div class="grid-card glass-card state-hero-card hmd-card-anim">
             <div class="card-header">
               <div class="card-title-group">
                 <span class="eyebrow" id="relayChannelBadge">CHANNEL 1 // PIN D1 (GPIO5)</span>
@@ -1006,80 +1098,17 @@
             </div>
           </div>
 
-          <!-- 1KL (1000L) WATER TANK & DIRECT MOTOR GEAR CARD -->
-          <div id="waterTankCard" class="grid-card glass-card" style="margin-top: 18px;">
+          <!-- 3RD ON OVERVIEW: LIVE CAMERA STATUS & RECORDING -->
+          <div id="cameraLiveCard" class="grid-card glass-card hmd-card-anim" style="margin-top: 18px;">
             <div class="card-header">
               <div class="card-title-group">
-                <span class="eyebrow">1KL (1000L) WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
-                <h2>💧 Water Tank &amp; Motor Control</h2>
+                <span class="eyebrow">3. LIVE CAMERA &amp; RECORDING // RELAY 4 (D0/GPIO16)</span>
+                <h2>📹 Live Camera Status &amp; Rec</h2>
               </div>
-              <span class="state-badge badge-idle" id="waterTankStatusBadge">NORMAL</span>
-            </div>
-            <div class="weekly-quota-box" style="margin-top:6px;">
-              <div class="weekly-quota-head">
-                <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
-                <strong id="waterTankLitersBadge" class="quota-badge">500 / 1000 L (50%)</strong>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="state-badge badge-idle" id="cameraRecBadge">OFFLINE</span>
+                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('camera')">History →</button>
               </div>
-              <div class="weekly-quota-track">
-                <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 50%; background: linear-gradient(90deg,#0284c7,#38bdf8);"></div>
-              </div>
-              <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
-                Mode: Wired Ultrasonic (D6 TRIG / D7 ECHO) • Motor (Relay 3 / D5): OFF
-              </div>
-              <div class="quick-power-strip" style="margin-top:8px;">
-                <div class="qp-pill"><span>SENSOR DIST</span><strong id="wtDistanceCm">60.0 cm</strong></div>
-                <div class="qp-pill"><span>WATER DEPTH</span><strong id="wtWaterDepthCm">60.0 / 120 cm</strong></div>
-                <div class="qp-pill"><span>1KL VOLUME</span><strong id="wtVolumeLiters">500 / 1000 L</strong></div>
-                <div class="qp-pill"><span>SENSOR LINK</span><strong id="wtSensorLink">Wired D6/D7</strong></div>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
-              <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
-              <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
-              <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF (Tap to ON)</button>
-              <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
-              </label>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
-              <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
-            </div>
-          </div>
-
-          <!-- GALLERY OUTSIDE LIGHT & D3 MOTION SENSOR CARD -->
-          <div id="motionLightCard" class="grid-card glass-card" style="margin-top: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">GALLERY OUTSIDE LIGHT // D3 (GPIO0) PIR -> RELAY 2 (D4)</span>
-                <h2>🚶 Motion Sensor &amp; Vehicle Light</h2>
-              </div>
-              <span class="state-badge badge-idle" id="motionStatusBadge">CLEAR</span>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
-              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Gallery Light: OFF</button>
-              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
-                </label>
-              </div>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
-              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
-            </div>
-          </div>
-
-          <!-- ESP32-CAM LIVE RECORDING & COMPACT PCB PINOUT CARD -->
-          <div id="cameraLiveCard" class="grid-card glass-card" style="margin-top: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">LIVE CAMERA &amp; RECORDING // RELAY 4 (D0/GPIO16)</span>
-                <h2>📹 ESP Camera Live Stream</h2>
-              </div>
-              <span class="state-badge badge-idle" id="cameraRecBadge">STANDBY</span>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
               <button type="button" id="btnCameraPower" class="glass-button btn-secondary" onclick="App.toggleCameraPower()">⚡ Cam Power (D0): OFF</button>
@@ -1093,12 +1122,38 @@
               <img id="cameraStreamImg" alt="ESP Camera Stream" style="width:100%; max-height:220px; object-fit:contain; display:none;" crossorigin="anonymous">
               <canvas id="cameraRecordCanvas" style="display:none;"></canvas>
               <div id="cameraPlaceholder" style="padding:20px; font-size:0.78rem; color:var(--text-muted);">
-                Tap <strong>Connect Stream</strong> to view live ESP32-CAM feed &amp; record video locally.
+                Camera status: <strong>OFFLINE</strong>. Tap <strong>Connect Stream</strong> to view &amp; record live.
               </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
               <button type="button" id="btnCameraRecord" class="glass-button btn-danger" onclick="App.toggleCameraRecording()">⏺ Start Recording</button>
-              <span id="cameraPinMapSummary" style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">PCB Pins: D0 Cam • D1 Ola • D2 Touch • D3 PIR • D4 Light • D5 Motor • D6/D7 Tank • D8 Buzz</span>
+              <span id="cameraPinMapSummary" style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">Pins: D0 Cam • D1 Ola • D2 Touch • D3 PIR • D4 Light • D5 Motor • D6/D7 Tank • D8 Buzz</span>
+            </div>
+          </div>
+
+          <!-- 4TH ON OVERVIEW: MOTION SENSOR OF OUTSIDE LIGHT -->
+          <div id="motionLightCard" class="grid-card glass-card hmd-card-anim" style="margin-top: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">4. OUTSIDE LIGHT MOTION SENSOR // D3 (GPIO0) -> RELAY 2 (D4)</span>
+                <h2>🚶 Motion Sensor &amp; Outside Light</h2>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="state-badge badge-idle" id="motionStatusBadge">OFFLINE</span>
+                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('motion')">History →</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Outside Light: OFF</button>
+              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
+                </label>
+              </div>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
             </div>
           </div>
 
@@ -1214,6 +1269,122 @@
               <button type="button" class="glass-button btn-secondary" onclick="App.switchView('widgets')" style="padding:8px 14px; font-size:0.78rem;">
                 <span>🧩 Open Widgets &amp; Gadgets Dock &rarr;</span>
               </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- DEDICATED PAGE: WATER TANK DAILY HISTORY & END-OF-MONTH AI MODEL    -->
+        <!-- =================================================================== -->
+        <section id="viewWater" class="view-page">
+          <div class="grid-card glass-card hmd-card-anim">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">1KL WATER TANK // ALL-DAY HISTORY &amp; MONTH-END CAPACITY MODEL</span>
+                <h2>💧 Daily Water Status &amp; Average Liters Model</h2>
+              </div>
+              <button type="button" class="glass-button btn-primary" onclick="App.trainWaterMonthModel()">🧠 Train Month-End Model</button>
+            </div>
+            <div class="analytics-metrics-grid" style="margin-top:10px;">
+              <div class="metric-box box-on">
+                <span class="eyebrow">LIVE LEVEL</span>
+                <div class="metric-data"><span class="metric-num" id="vwPagePct">0</span><span class="metric-unit">%</span></div>
+                <span class="metric-label" id="vwPageFeet">0.00 ft</span>
+              </div>
+              <div class="metric-box box-off">
+                <span class="eyebrow">AVG DAILY CAPACITY</span>
+                <div class="metric-data"><span class="metric-num" id="vwModelAvgLiters">0</span><span class="metric-unit">L/day</span></div>
+                <span class="metric-label" id="vwModelDaysCount">0 days logged</span>
+              </div>
+              <div class="metric-box box-cycles">
+                <span class="eyebrow">MONTH-END PREDICTION</span>
+                <div class="metric-data"><span class="metric-num" id="vwModelPredictedLiters">0</span><span class="metric-unit">L avg</span></div>
+                <span class="metric-label" id="vwModelTrendLabel">Train model at month end</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Avg Level</th><th>Avg Liters</th><th>Depth (ft)</th><th>Samples</th></tr>
+                </thead>
+                <tbody id="waterHistoryBody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No water history recorded yet (0 data).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- DEDICATED PAGE: LIVE CAMERA HISTORY & RECORDINGS                    -->
+        <!-- =================================================================== -->
+        <section id="viewCamera" class="view-page">
+          <div class="grid-card glass-card hmd-card-anim">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">ESP32-CAM // LIVE STATUS &amp; RECORDING LOG</span>
+                <h2>📹 Camera Activity &amp; Recording History</h2>
+              </div>
+              <button type="button" class="glass-button btn-primary" onclick="App.trainCameraMonthModel()">🧠 Summarize Month</button>
+            </div>
+            <div class="analytics-metrics-grid" style="margin-top:10px;">
+              <div class="metric-box box-on">
+                <span class="eyebrow">CAMERA STATUS</span>
+                <div class="metric-data"><span class="metric-num" id="vcPageStatus">OFFLINE</span></div>
+                <span class="metric-label">Relay 4 (D0)</span>
+              </div>
+              <div class="metric-box box-cycles">
+                <span class="eyebrow">RECORDINGS / SNAPS</span>
+                <div class="metric-data"><span class="metric-num" id="vcPageTotalRecs">0</span></div>
+                <span class="metric-label">Logged Sessions</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date &amp; Time</th><th>Event</th><th>Status</th><th>Details</th></tr>
+                </thead>
+                <tbody id="cameraHistoryBody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No camera sessions recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- DEDICATED PAGE: MOTION SENSOR & OUTSIDE LIGHT HISTORY               -->
+        <!-- =================================================================== -->
+        <section id="viewMotion" class="view-page">
+          <div class="grid-card glass-card hmd-card-anim">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">D3 PIR MOTION // OUTSIDE LIGHT DAILY HISTORY</span>
+                <h2>🚶 Motion Sensor &amp; Light Usage Log</h2>
+              </div>
+              <button type="button" class="glass-button btn-primary" onclick="App.trainMotionMonthModel()">🧠 Avg Triggers Model</button>
+            </div>
+            <div class="analytics-metrics-grid" style="margin-top:10px;">
+              <div class="metric-box box-on">
+                <span class="eyebrow">D3 MOTION</span>
+                <div class="metric-data"><span class="metric-num" id="vmPageStatus">0</span></div>
+                <span class="metric-label" id="vmPageLightState">Outside Light: OFF</span>
+              </div>
+              <div class="metric-box box-cycles">
+                <span class="eyebrow">AVG TRIGGERS / DAY</span>
+                <div class="metric-data"><span class="metric-num" id="vmModelAvgTriggers">0</span></div>
+                <span class="metric-label" id="vmModelDaysCount">0 days logged</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Motion Triggers</th><th>Light ON Time</th><th>Last Trigger</th></tr>
+                </thead>
+                <tbody id="motionHistoryBody">
+                  <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No motion events recorded yet.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -1359,7 +1530,7 @@
               <div class="metric-box box-on">
                 <div class="metric-icon">⚡</div>
                 <div class="metric-data">
-                  <span class="metric-num" id="anTotalOnHours">48.5</span>
+                  <span class="metric-num" id="anTotalOnHours">0.0</span>
                   <span class="metric-unit">hours ON</span>
                 </div>
                 <span class="metric-label">Total Switch Energized</span>
@@ -1368,7 +1539,7 @@
               <div class="metric-box box-off">
                 <div class="metric-icon">💤</div>
                 <div class="metric-data">
-                  <span class="metric-num" id="anTotalOffHours">240.2</span>
+                  <span class="metric-num" id="anTotalOffHours">0.0</span>
                   <span class="metric-unit">hours OFF</span>
                 </div>
                 <span class="metric-label">Total Inactive / Lockout</span>
@@ -1377,7 +1548,7 @@
               <div class="metric-box box-cycles">
                 <div class="metric-icon">🔄</div>
                 <div class="metric-data">
-                  <span class="metric-num" id="anTotalCycles">6</span>
+                  <span class="metric-num" id="anTotalCycles">0</span>
                   <span class="metric-unit">cycles</span>
                 </div>
                 <span class="metric-label">Completed Runs</span>

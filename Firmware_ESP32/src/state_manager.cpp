@@ -109,9 +109,9 @@ StateManager::StateManager() :
   _waterMode(0),
   _waterTankHeightCm(WATER_TANK_HEIGHT_CM),
   _waterTankCapacityL(WATER_TANK_CAPACITY_L),
-  _waterDistanceCm(60.0f),
-  _waterPercent(50.0f),
-  _waterLiters(500.0f),
+  _waterDistanceCm(0.0f),
+  _waterPercent(0.0f),
+  _waterLiters(0.0f),
   _waterAutoPump(false),
   _waterLowPct(20),
   _waterHighPct(95),
@@ -862,7 +862,7 @@ void StateManager::safeShutdown(const char* source) {
   WiFi.softAPdisconnect(true);
   WiFi.disconnect(true);
   delay(80);
-  ESP.deepSleep(0);
+  esp_deep_sleep_start();
 }
 
 void StateManager::setOtaPort500Enabled(bool enabled) {

@@ -928,7 +928,10 @@ const App = (() => {
   function switchView(viewKey) {
     state.activeView = viewKey;
     const views = {
-      'control': { title: '⚡ Relay Control', subtitle: 'ESP8266 Channel 1 & Hardware Timers' },
+      'control': { title: '⚡ HMD Overview (1–4)', subtitle: '1. Water Tank • 2. Relay Timer • 3. Live Camera • 4. Motion Light' },
+      'water': { title: '💧 1KL Water Tank & AI Model', subtitle: 'All-Day Level History & End-of-Month Average Capacity Predictor' },
+      'camera': { title: '📹 Live Camera & Recordings', subtitle: 'ESP32-CAM Live Status, Snapshots & Session History' },
+      'motion': { title: '🚶 Motion Sensor & Outside Light', subtitle: 'D3 PIR Triggers, Relay 2 Light & Daily Activity Log' },
       'timers': { title: '⏱️ Timer Calibrations', subtitle: 'Duty Cycle & Lockout Cooldown Tuning' },
       'analytics': { title: '📊 Monthly Analytics', subtitle: 'Comprehensive Usage & Duty Ratio' },
       'users': { title: '👥 User Accounts & Access', subtitle: 'Predefined Credentials & Admin Controls' },
@@ -967,6 +970,12 @@ const App = (() => {
         fetchCalendarFromEsp(true);
       }
       renderCalendar();
+    } else if (viewKey === 'water') {
+      renderWaterHistoryPage();
+    } else if (viewKey === 'camera') {
+      renderCameraHistoryPage();
+    } else if (viewKey === 'motion') {
+      renderMotionHistoryPage();
     } else if (viewKey === 'cloud') {
       renderCloudLogs();
     } else if (viewKey === 'console') {
@@ -8536,79 +8545,287 @@ const App = (() => {
   let _camRecRaf = 0;
 
   function updatePeripheralsUI() {
-    const wt = state.waterTank || {};
-    const pct = Math.max(0, Math.min(100, parseFloat(wt.percent !== undefined ? wt.percent : 50)));
+    const isOnline = !!state.connected;
+    const wt = isOnline ? (state.waterTank || {}) : {};
+    const pct = isOnline ? Math.max(0, Math.min(100, parseFloat(wt.percent !== undefined ? wt.percent : 0))) : 0;
     const cap = parseFloat(wt.capacityLiters || 1000);
-    const liters = Math.round(wt.liters !== undefined ? wt.liters : (cap * pct / 100));
+    const liters = isOnline ? Math.round(wt.liters !== undefined ? wt.liters : (cap * pct / 100)) : 0;
     const mode = wt.mode || 'wired';
-    const motorOn = wt.motorOn === true;
+    const motorOn = isOnline && wt.motorOn === true;
+    const distCm = isOnline ? parseFloat(wt.distanceCm !== undefined ? wt.distanceCm : 0) : 0;
+    const tankH = parseFloat(wt.tankHeightCm !== undefined ? wt.tankHeightCm : 120.0);
+    const depthCm = isOnline && distCm > 0 ? Math.max(0, tankH - distCm) : (isOnline ? (tankH * pct / 100) : 0);
+    const depthFt = depthCm / 30.48;
 
     const badge = document.getElementById('waterTankStatusBadge');
     const lbl = document.getElementById('waterTankModeLabel');
     const lBadge = document.getElementById('waterTankLitersBadge');
     const bar = document.getElementById('waterTankFillBar');
+    const liq = document.getElementById('waterTankLiquid');
+    const pctBig = document.getElementById('waterTankPctBig');
+    const ftBig = document.getElementById('waterTankFeetBig');
     const sub = document.getElementById('waterSlaveStatusText');
     const btnWired = document.getElementById('btnWaterModeWired');
     const btnWireless = document.getElementById('btnWaterModeWireless');
     const btnMotor = document.getElementById('btnWaterMotorGear');
     const chkAuto = document.getElementById('checkWaterAutoPump');
 
-    if (badge) badge.textContent = wt.status || 'NORMAL';
+    if (badge) badge.textContent = isOnline ? (wt.status || 'NORMAL') : 'OFFLINE';
     if (lbl) lbl.textContent = mode === 'wireless' ? '📡 Wireless Slave ESP' : '🔌 Wired Ultrasonic (D6/D7)';
     if (lBadge) lBadge.textContent = `${liters} / ${Math.round(cap)} L (${Math.round(pct)}%)`;
     if (bar) bar.style.width = `${pct}%`;
 
-    const distCm = parseFloat(wt.distanceCm !== undefined ? wt.distanceCm : 60.0);
-    const tankH = parseFloat(wt.tankHeightCm !== undefined ? wt.tankHeightCm : 120.0);
-    const depthCm = Math.max(0, tankH - distCm);
+    const liqGrad = pct < 20
+      ? 'linear-gradient(180deg, rgba(248,113,113,0.92), rgba(220,38,38,0.96))'
+      : pct < 40
+        ? 'linear-gradient(180deg, rgba(251,191,36,0.92), rgba(217,119,6,0.96))'
+        : pct >= 85
+          ? 'linear-gradient(180deg, rgba(52,211,153,0.92), rgba(5,150,105,0.96))'
+          : 'linear-gradient(180deg, rgba(56,189,248,0.92), rgba(2,132,199,0.96))';
+    if (liq) {
+      liq.style.height = `${pct}%`;
+      liq.style.background = liqGrad;
+    }
+    if (pctBig) pctBig.textContent = `${Math.round(pct)}%`;
+    if (ftBig) ftBig.textContent = `${depthFt.toFixed(2)} ft`;
+
     const elDist = document.getElementById('wtDistanceCm');
+    const elDepthFt = document.getElementById('wtWaterDepthFt');
     const elDepth = document.getElementById('wtWaterDepthCm');
     const elVol = document.getElementById('wtVolumeLiters');
-    const elLink = document.getElementById('wtSensorLink');
     if (elDist) elDist.textContent = `${distCm.toFixed(1)} cm`;
-    if (elDepth) elDepth.textContent = `${depthCm.toFixed(1)} / ${Math.round(tankH)} cm`;
-    if (elVol) elVol.textContent = `${liters} / ${Math.round(cap)} L`;
-    if (elLink) elLink.textContent = mode === 'wireless'
-      ? (wt.slaveOnline ? `Slave (${wt.slaveRssi || -65} dBm)` : 'Slave Offline')
-      : 'Wired D6/D7';
+    if (elDepthFt) elDepthFt.textContent = `${depthFt.toFixed(2)} ft`;
+    if (elDepth) elDepth.textContent = `${depthCm.toFixed(1)} cm`;
+    if (elVol) elVol.textContent = `${liters} L`;
+
     if (sub) {
-      const slaveTxt = mode === 'wireless'
-        ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || -65} dBm)` : 'Waiting for Wireless Slave ESP...')
-        : 'Wired HC-SR04 (D6/D7)';
-      sub.textContent = `Mode: ${slaveTxt} • Motor (Relay 3 / D5): ${motorOn ? 'ON' : 'OFF'}`;
+      if (!isOnline) {
+        sub.textContent = 'Offline / No ESP data — all values 0';
+      } else {
+        const slaveTxt = mode === 'wireless'
+          ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || 0} dBm)` : 'Waiting for Wireless Slave ESP...')
+          : 'Wired HC-SR04 (D6/D7)';
+        sub.textContent = `Mode: ${slaveTxt} • Motor (Relay 3 / D5): ${motorOn ? 'ON' : 'OFF'}`;
+      }
     }
     if (btnWired) btnWired.className = 'glass-button ' + (mode === 'wired' ? 'btn-primary' : 'btn-secondary');
     if (btnWireless) btnWireless.className = 'glass-button ' + (mode === 'wireless' ? 'btn-primary' : 'btn-secondary');
     if (btnMotor) {
       btnMotor.className = 'glass-button ' + (motorOn ? 'btn-danger' : 'btn-green-start');
-      btnMotor.textContent = motorOn ? '⚙️ Water Motor: ON (Tap to OFF)' : '⚙️ Water Motor: OFF (Tap to ON)';
+      btnMotor.textContent = motorOn ? '⚙️ Water Motor: ON' : '⚙️ Water Motor: OFF';
     }
     if (chkAuto && wt.autoPump !== undefined) chkAuto.checked = !!wt.autoPump;
+    const nwBadge = document.getElementById('navWaterBadge');
+    if (nwBadge) nwBadge.textContent = `${Math.round(pct)}%`;
 
-    // Motion & Gallery Light (D3 PIR -> Relay 2 / D4)
-    const ml = state.motionLight || {};
+    if (isOnline && (liters > 0 || distCm > 0)) {
+      recordWaterSample(pct, liters, depthFt);
+    }
+
+    // Motion & Outside Light (D3 PIR -> Relay 2 / D4)
+    const ml = isOnline ? (state.motionLight || {}) : {};
     const mBadge = document.getElementById('motionStatusBadge');
     const btnLight = document.getElementById('btnGalleryLightToggle');
     const chkMot = document.getElementById('checkMotionAutoLight');
+    const motionDetected = isOnline && !!ml.motionDetected;
+    const r2On = isOnline && ml.relay2Active === true;
     if (mBadge) {
-      mBadge.textContent = ml.motionDetected ? '🟠 MOTION' : 'CLEAR';
-      mBadge.className = 'state-badge ' + (ml.motionDetected ? 'badge-active' : 'badge-idle');
+      mBadge.textContent = !isOnline ? 'OFFLINE' : (motionDetected ? '🟠 MOTION' : 'CLEAR');
+      mBadge.className = 'state-badge ' + (motionDetected ? 'badge-active' : 'badge-idle');
     }
     if (btnLight) {
-      const r2On = ml.relay2Active === true;
       btnLight.className = 'glass-button ' + (r2On ? 'btn-warning' : 'btn-secondary');
-      btnLight.textContent = r2On ? '💡 Gallery Light: ON' : '💡 Gallery Light: OFF';
+      btnLight.textContent = r2On ? '💡 Outside Light: ON' : '💡 Outside Light: OFF';
     }
     if (chkMot && ml.autoLight !== undefined) chkMot.checked = !!ml.autoLight;
+    const nmBadge = document.getElementById('navMotionBadge');
+    if (nmBadge) nmBadge.textContent = !isOnline ? '0' : (motionDetected ? 'MOTION' : 'CLEAR');
+    if (motionDetected && !state._lastMotionLogged) {
+      state._lastMotionLogged = true;
+      recordMotionEvent(r2On);
+    } else if (!motionDetected) {
+      state._lastMotionLogged = false;
+    }
 
-    // Camera Power (Relay 4 / D0)
-    const cam = state.camera || {};
+    // Camera Power (Relay 4 / D0) & Live Status
+    const cam = isOnline ? (state.camera || {}) : {};
     const btnCamPwr = document.getElementById('btnCameraPower');
+    const camBadge = document.getElementById('cameraRecBadge');
+    const ncBadge = document.getElementById('navCameraBadge');
+    const imgEl = document.getElementById('cameraStreamImg');
+    const streamLive = !!(imgEl && imgEl.style.display !== 'none');
+    const pOn = isOnline && cam.powerOn === true;
     if (btnCamPwr) {
-      const pOn = cam.powerOn === true;
       btnCamPwr.className = 'glass-button ' + (pOn ? 'btn-green-start' : 'btn-secondary');
       btnCamPwr.textContent = pOn ? '⚡ Cam Power (D0): ON' : '⚡ Cam Power (D0): OFF';
     }
+    const isRec = !!(_camRecorder && _camRecorder.state === 'recording');
+    if (camBadge && !isRec) {
+      camBadge.textContent = !isOnline ? 'OFFLINE' : (streamLive ? '● LIVE' : (pOn ? 'READY' : 'STANDBY'));
+      camBadge.className = 'state-badge ' + (streamLive ? 'badge-active' : 'badge-idle');
+    }
+    if (ncBadge) ncBadge.textContent = isRec ? 'REC' : (streamLive ? 'LIVE' : (pOn ? 'ON' : 'OFFLINE'));
+
+    if (state.activeView === 'water') renderWaterHistoryPage();
+    if (state.activeView === 'camera') renderCameraHistoryPage();
+    if (state.activeView === 'motion') renderMotionHistoryPage();
+  }
+
+  function todayYmdStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function recordWaterSample(pct, liters, depthFt) {
+    try {
+      const hist = JSON.parse(localStorage.getItem('hmd_water_history') || '{}');
+      const ymd = todayYmdStr();
+      const cur = hist[ymd] || { d: ymd, sumPct: 0, sumL: 0, sumFt: 0, n: 0 };
+      cur.sumPct += pct;
+      cur.sumL += liters;
+      cur.sumFt += depthFt;
+      cur.n += 1;
+      hist[ymd] = cur;
+      localStorage.setItem('hmd_water_history', JSON.stringify(hist));
+    } catch (e) {}
+  }
+
+  function recordMotionEvent(lightOn) {
+    try {
+      const hist = JSON.parse(localStorage.getItem('hmd_motion_history') || '{}');
+      const ymd = todayYmdStr();
+      const cur = hist[ymd] || { d: ymd, triggers: 0, lightSec: 0, last: '' };
+      cur.triggers += 1;
+      if (lightOn) cur.lightSec += 120;
+      cur.last = new Date().toLocaleTimeString();
+      hist[ymd] = cur;
+      localStorage.setItem('hmd_motion_history', JSON.stringify(hist));
+    } catch (e) {}
+  }
+
+  function recordCameraEvent(evt, status, details) {
+    try {
+      const logs = JSON.parse(localStorage.getItem('hmd_camera_history') || '[]');
+      logs.unshift({ ts: new Date().toLocaleString(), evt, status, details });
+      if (logs.length > 50) logs.length = 50;
+      localStorage.setItem('hmd_camera_history', JSON.stringify(logs));
+    } catch (e) {}
+  }
+
+  function renderWaterHistoryPage() {
+    const hist = JSON.parse(localStorage.getItem('hmd_water_history') || '{}');
+    const rows = Object.values(hist).sort((a, b) => (b.d > a.d ? 1 : -1));
+    const isOnline = !!state.connected;
+    const wt = isOnline ? (state.waterTank || {}) : {};
+    const pct = isOnline ? Math.round(parseFloat(wt.percent || 0)) : 0;
+    const dist = isOnline ? parseFloat(wt.distanceCm || 0) : 0;
+    const tankH = parseFloat(wt.tankHeightCm || 120);
+    const ft = isOnline && dist > 0 ? Math.max(0, tankH - dist) / 30.48 : 0;
+
+    const elP = document.getElementById('vwPagePct');
+    const elF = document.getElementById('vwPageFeet');
+    if (elP) elP.textContent = pct;
+    if (elF) elF.textContent = `${ft.toFixed(2)} ft`;
+
+    const body = document.getElementById('waterHistoryBody');
+    if (body) {
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No water history recorded yet (0 data).</td></tr>';
+      } else {
+        body.innerHTML = rows.map(r => {
+          const avgP = r.n ? (r.sumPct / r.n).toFixed(1) : '0.0';
+          const avgL = r.n ? Math.round(r.sumL / r.n) : 0;
+          const avgFt = r.n ? (r.sumFt / r.n).toFixed(2) : '0.00';
+          return `<tr><td>${r.d}</td><td>${avgP}%</td><td><strong>${avgL} L</strong></td><td>${avgFt} ft</td><td>${r.n}</td></tr>`;
+        }).join('');
+      }
+    }
+    trainWaterMonthModel(true);
+  }
+
+  function trainWaterMonthModel(silent = false) {
+    const hist = JSON.parse(localStorage.getItem('hmd_water_history') || '{}');
+    const rows = Object.values(hist).sort((a, b) => (a.d > b.d ? 1 : -1));
+    const n = rows.length;
+    const avgDailyL = n ? Math.round(rows.reduce((acc, r) => acc + (r.sumL / Math.max(1, r.n)), 0) / n) : 0;
+    let predL = avgDailyL;
+    if (n >= 2) {
+      const ys = rows.map(r => r.sumL / Math.max(1, r.n));
+      const meanX = (n - 1) / 2;
+      const meanY = avgDailyL;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (i - meanX) * (ys[i] - meanY);
+        den += (i - meanX) * (i - meanX);
+      }
+      const slope = den > 0 ? (num / den) : 0;
+      predL = Math.max(0, Math.min(1000, Math.round(meanY + slope * 15)));
+    }
+    const elAvg = document.getElementById('vwModelAvgLiters');
+    const elDays = document.getElementById('vwModelDaysCount');
+    const elPred = document.getElementById('vwModelPredictedLiters');
+    const elTrend = document.getElementById('vwModelTrendLabel');
+    if (elAvg) elAvg.textContent = avgDailyL;
+    if (elDays) elDays.textContent = `${n} days logged`;
+    if (elPred) elPred.textContent = predL;
+    if (elTrend) elTrend.textContent = n ? `Trained on ${n} days (${predL >= avgDailyL ? '↑' : '↓'} trend)` : 'No data yet (0)';
+    if (!silent) toast(`Month-End Water Model trained: Avg ${avgDailyL} L/day, Predicted ${predL} L`, 'success');
+  }
+
+  function renderCameraHistoryPage() {
+    const logs = JSON.parse(localStorage.getItem('hmd_camera_history') || '[]');
+    const isOnline = !!state.connected;
+    const imgEl = document.getElementById('cameraStreamImg');
+    const live = !!(imgEl && imgEl.style.display !== 'none');
+    const elSt = document.getElementById('vcPageStatus');
+    const elTot = document.getElementById('vcPageTotalRecs');
+    if (elSt) elSt.textContent = !isOnline ? 'OFFLINE' : (live ? 'LIVE' : 'STANDBY');
+    if (elTot) elTot.textContent = logs.length;
+    const body = document.getElementById('cameraHistoryBody');
+    if (body) {
+      if (!logs.length) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No camera sessions recorded yet.</td></tr>';
+      } else {
+        body.innerHTML = logs.map(l => `<tr><td>${escapeHtml(l.ts)}</td><td>${escapeHtml(l.evt)}</td><td>${escapeHtml(l.status)}</td><td>${escapeHtml(l.details)}</td></tr>`).join('');
+      }
+    }
+  }
+
+  function trainCameraMonthModel() {
+    const logs = JSON.parse(localStorage.getItem('hmd_camera_history') || '[]');
+    toast(`Camera Monthly Summary: ${logs.length} stream/recording events logged.`, 'info');
+  }
+
+  function renderMotionHistoryPage() {
+    const hist = JSON.parse(localStorage.getItem('hmd_motion_history') || '{}');
+    const rows = Object.values(hist).sort((a, b) => (b.d > a.d ? 1 : -1));
+    const isOnline = !!state.connected;
+    const ml = isOnline ? (state.motionLight || {}) : {};
+    const elSt = document.getElementById('vmPageStatus');
+    const elLs = document.getElementById('vmPageLightState');
+    if (elSt) elSt.textContent = isOnline ? (ml.motionDetected ? 'DETECTED' : 'CLEAR') : '0';
+    if (elLs) elLs.textContent = `Outside Light: ${(isOnline && ml.relay2Active) ? 'ON' : 'OFF'}`;
+    const body = document.getElementById('motionHistoryBody');
+    if (body) {
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No motion events recorded yet.</td></tr>';
+      } else {
+        body.innerHTML = rows.map(r => `<tr><td>${r.d}</td><td><strong>${r.triggers}</strong></td><td>${Math.round((r.lightSec || 0) / 60)} min</td><td>${escapeHtml(r.last || '--')}</td></tr>`).join('');
+      }
+    }
+    trainMotionMonthModel(true);
+  }
+
+  function trainMotionMonthModel(silent = false) {
+    const hist = JSON.parse(localStorage.getItem('hmd_motion_history') || '{}');
+    const rows = Object.values(hist);
+    const n = rows.length;
+    const avgT = n ? Math.round(rows.reduce((a, r) => a + (r.triggers || 0), 0) / n) : 0;
+    const elA = document.getElementById('vmModelAvgTriggers');
+    const elD = document.getElementById('vmModelDaysCount');
+    if (elA) elA.textContent = avgT;
+    if (elD) elD.textContent = `${n} days logged`;
+    if (!silent) toast(`Motion Month Model: Avg ${avgT} triggers/day across ${n} days`, 'success');
   }
 
   async function sendPeripheralCmd(localAction, cloudAction, payload) {
@@ -8676,12 +8893,16 @@ const App = (() => {
       img.style.display = 'block';
       if (ph) ph.style.display = 'none';
       if (btn) btn.textContent = '⏹ Stop Stream';
+      recordCameraEvent('Stream', 'LIVE', url);
+      updatePeripheralsUI();
       toast('Connecting to ESP32-CAM live stream...', 'info');
     } else {
       img.src = '';
       img.style.display = 'none';
       if (ph) ph.style.display = 'block';
       if (btn) btn.textContent = '▶ Connect Stream';
+      recordCameraEvent('Stream', 'STOPPED', 'Disconnected');
+      updatePeripheralsUI();
     }
   }
 
@@ -8699,6 +8920,7 @@ const App = (() => {
     a.download = `HMD-Cam-${Date.now()}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
+    recordCameraEvent('Snapshot', 'SAVED', a.download);
     toast('Camera snapshot saved!', 'success');
   }
 
@@ -8736,9 +8958,12 @@ const App = (() => {
       a.href = URL.createObjectURL(blob);
       a.download = `HMD-LiveRec-${Date.now()}.webm`;
       a.click();
+      recordCameraEvent('Recording', 'SAVED', a.download);
+      updatePeripheralsUI();
       toast('Live recording saved (.webm)!', 'success');
     };
     _camRecorder.start();
+    recordCameraEvent('Recording', 'STARTED', 'WebM 15fps');
     if (btn) btn.textContent = '⏹ Stop & Save Video';
     if (badge) { badge.textContent = '● REC'; badge.className = 'state-badge badge-lockout'; }
     toast('Live recording started!', 'success');
@@ -8747,6 +8972,9 @@ const App = (() => {
   // Public Interface
   return {
     init,
+    trainWaterMonthModel,
+    trainCameraMonthModel,
+    trainMotionMonthModel,
     setWaterMode,
     toggleWaterMotor,
     saveWaterConfig,
