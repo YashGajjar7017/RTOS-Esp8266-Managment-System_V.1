@@ -329,24 +329,24 @@
       <nav class="sidebar-nav">
         <span class="nav-section-title">CONTROL &amp; TIMERS</span>
 
-        <button type="button" class="nav-item active" id="navControl" onclick="App.switchView('control')">
-          <div class="nav-item-left">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-            </svg>
-            <span>HMD Overview (1–4)</span>
-          </div>
-          <span class="nav-badge" id="navRelayBadge">READY</span>
-        </button>
-
-        <button type="button" class="nav-item" id="navWater" onclick="App.switchView('water')">
+        <button type="button" class="nav-item active" id="navWater" onclick="App.switchView('water')">
           <div class="nav-item-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
             </svg>
-            <span>Water Tank &amp; AI Model</span>
+            <span>1. Water Tank (1KL)</span>
           </div>
           <span class="nav-badge" id="navWaterBadge">0%</span>
+        </button>
+
+        <button type="button" class="nav-item" id="navControl" onclick="App.switchView('control')">
+          <div class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+            <span>2. Relay Management</span>
+          </div>
+          <span class="nav-badge" id="navRelayBadge">READY</span>
         </button>
 
         <button type="button" class="nav-item" id="navCamera" onclick="App.switchView('camera')">
@@ -355,7 +355,7 @@
               <path d="M23 7l-7 5 7 5V7z" />
               <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
             </svg>
-            <span>Live Camera &amp; Rec</span>
+            <span>3. Live Camera (5m)</span>
           </div>
           <span class="nav-badge" id="navCameraBadge">OFFLINE</span>
         </button>
@@ -366,9 +366,9 @@
               <circle cx="12" cy="5" r="2" />
               <path d="M10 22v-6l-2-2 2-5 4 1 2 4-2 2v6" />
             </svg>
-            <span>Motion &amp; Light (D3)</span>
+            <span>4. Motion &amp; Light</span>
           </div>
-          <span class="nav-badge" id="navMotionBadge">CLEAR</span>
+          <span class="nav-badge" id="navMotionBadge">0</span>
         </button>
 
         <button type="button" class="nav-item" id="navTimers" onclick="App.switchView('timers')">
@@ -670,9 +670,9 @@
       <main class="views-container">
 
         <!-- =================================================================== -->
-        <!-- VIEW 1: RELAY CONTROL & EXTEND TIMER                                 -->
+        <!-- PAGE 1 (DEFAULT): RELAY MANAGEMENT (ONLY OPENS WHEN CLICKED)        -->
         <!-- =================================================================== -->
-        <section id="viewControl" class="view-page active">
+        <section id="viewControl" class="view-page">
           <!-- Multi-Relay Channel Selector Navigation Tabs -->
           <div class="relay-channels-nav" id="relayTabsContainer">
             <div class="relay-tabs-scroll" id="relayTabsList">
@@ -693,65 +693,6 @@
                 active &amp; broadcast to all connected phones.</p>
             </div>
             <button type="button" class="glass-button btn-silence" onclick="App.silenceSiren()">Silence Siren</button>
-          </div>
-
-          <!-- 1ST ON OVERVIEW: 1KL (1000L) LIVE WATER TANK (% + FEET ANIMATED FILL) -->
-          <div id="waterTankCard" class="grid-card glass-card hmd-card-anim" style="margin-bottom: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">1. 1KL WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
-                <h2>💧 Live Water Tank Level</h2>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <span class="state-badge badge-idle" id="waterTankStatusBadge">OFFLINE</span>
-                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('water')">History &amp; AI →</button>
-              </div>
-            </div>
-
-            <div class="hmd-tank-layout">
-              <div class="hmd-tank-visual" aria-label="1KL Water Tank Fill">
-                <div class="hmd-tank-liquid" id="waterTankLiquid" style="height: 0%;">
-                  <div class="hmd-tank-wave"></div>
-                </div>
-                <div class="hmd-tank-overlay">
-                  <strong id="waterTankPctBig">0%</strong>
-                  <span id="waterTankFeetBig">0.00 ft</span>
-                </div>
-              </div>
-              <div style="flex:1; min-width:0;">
-                <div class="weekly-quota-head">
-                  <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
-                  <strong id="waterTankLitersBadge" class="quota-badge">0 / 1000 L (0%)</strong>
-                </div>
-                <div class="weekly-quota-track" style="margin-top:6px;">
-                  <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 0%;"></div>
-                </div>
-                <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
-                  Waiting for ESP connection (0 data)
-                </div>
-                <div class="quick-power-strip" style="margin-top:8px;">
-                  <div class="qp-pill"><span>DISTANCE</span><strong id="wtDistanceCm">0.0 cm</strong></div>
-                  <div class="qp-pill"><span>DEPTH (FT)</span><strong id="wtWaterDepthFt">0.00 ft</strong></div>
-                  <div class="qp-pill"><span>DEPTH (CM)</span><strong id="wtWaterDepthCm">0.0 cm</strong></div>
-                  <div class="qp-pill"><span>VOLUME</span><strong id="wtVolumeLiters">0 L</strong></div>
-                </div>
-              </div>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
-              <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
-              <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
-              <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF</button>
-              <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
-              </label>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
-              <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
-            </div>
           </div>
 
           <!-- 2ND ON OVERVIEW: RELAY ON/OFF TIMER -->
@@ -1098,65 +1039,6 @@
             </div>
           </div>
 
-          <!-- 3RD ON OVERVIEW: LIVE CAMERA STATUS & RECORDING -->
-          <div id="cameraLiveCard" class="grid-card glass-card hmd-card-anim" style="margin-top: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">3. LIVE CAMERA &amp; RECORDING // RELAY 4 (D0/GPIO16)</span>
-                <h2>📹 Live Camera Status &amp; Rec</h2>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <span class="state-badge badge-idle" id="cameraRecBadge">OFFLINE</span>
-                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('camera')">History →</button>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
-              <button type="button" id="btnCameraPower" class="glass-button btn-secondary" onclick="App.toggleCameraPower()">⚡ Cam Power (D0): OFF</button>
-              <button type="button" id="btnCameraStreamToggle" class="glass-button btn-primary" onclick="App.toggleCameraStream()">▶ Connect Stream</button>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="text" id="inputCameraStreamUrl" placeholder="http://192.168.4.50:81/stream" value="http://192.168.4.50:81/stream">
-              <button type="button" class="glass-button btn-secondary" onclick="App.captureCameraSnapshot()">📸 Snap</button>
-            </div>
-            <div style="margin-top:10px; border-radius:12px; overflow:hidden; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); text-align:center;">
-              <img id="cameraStreamImg" alt="ESP Camera Stream" style="width:100%; max-height:220px; object-fit:contain; display:none;" crossorigin="anonymous">
-              <canvas id="cameraRecordCanvas" style="display:none;"></canvas>
-              <div id="cameraPlaceholder" style="padding:20px; font-size:0.78rem; color:var(--text-muted);">
-                Camera status: <strong>OFFLINE</strong>. Tap <strong>Connect Stream</strong> to view &amp; record live.
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
-              <button type="button" id="btnCameraRecord" class="glass-button btn-danger" onclick="App.toggleCameraRecording()">⏺ Start Recording</button>
-              <span id="cameraPinMapSummary" style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">Pins: D0 Cam • D1 Ola • D2 Touch • D3 PIR • D4 Light • D5 Motor • D6/D7 Tank • D8 Buzz</span>
-            </div>
-          </div>
-
-          <!-- 4TH ON OVERVIEW: MOTION SENSOR OF OUTSIDE LIGHT -->
-          <div id="motionLightCard" class="grid-card glass-card hmd-card-anim" style="margin-top: 18px;">
-            <div class="card-header">
-              <div class="card-title-group">
-                <span class="eyebrow">4. OUTSIDE LIGHT MOTION SENSOR // D3 (GPIO0) -> RELAY 2 (D4)</span>
-                <h2>🚶 Motion Sensor &amp; Outside Light</h2>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <span class="state-badge badge-idle" id="motionStatusBadge">OFFLINE</span>
-                <button type="button" class="glass-button btn-secondary" style="padding:4px 8px; font-size:0.72rem;" onclick="App.switchView('motion')">History →</button>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
-              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Outside Light: OFF</button>
-              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
-                </label>
-              </div>
-            </div>
-            <div class="extend-custom-row" style="margin-top:10px;">
-              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
-              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
-            </div>
-          </div>
-
           <!-- OLA EV 4.0 kWh BATTERY & WEEKLY ENERGY CALCULATOR CARD (Req 9) -->
           <div id="olaEnergyCard" class="grid-card glass-card ola-energy-card" style="margin-top: 18px;">
             <div class="card-header">
@@ -1274,16 +1156,87 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- DEDICATED PAGE: WATER TANK DAILY HISTORY & END-OF-MONTH AI MODEL    -->
+        <!-- PAGE 1 (DEFAULT): BIG 1KL WATER TANK, MOTOR, HISTORY & AI MODEL     -->
         <!-- =================================================================== -->
-        <section id="viewWater" class="view-page">
-          <div class="grid-card glass-card hmd-card-anim">
+        <section id="viewWater" class="view-page active">
+          <div id="waterEmptyWarningBanner" class="siren-alert-banner" style="display:none; margin-bottom:14px;">
+            <div class="siren-alert-icon">🚨</div>
+            <div class="siren-alert-info">
+              <strong>NO WATER WARNING (7-BEEP ESP ALARM)!</strong>
+              <p>1KL Tank is EMPTY (0%). ESP buzzer sounded 7 warning beeps &amp; pushed alert to all phones.</p>
+            </div>
+          </div>
+
+          <div id="waterTankCard" class="grid-card glass-card hmd-card-anim">
             <div class="card-header">
               <div class="card-title-group">
-                <span class="eyebrow">1KL WATER TANK // ALL-DAY HISTORY &amp; MONTH-END CAPACITY MODEL</span>
-                <h2>💧 Daily Water Status &amp; Average Liters Model</h2>
+                <span class="eyebrow">1KL (1000L) WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
+                <h2>💧 Big Water Tank &amp; Motor Control</h2>
               </div>
-              <button type="button" class="glass-button btn-primary" onclick="App.trainWaterMonthModel()">🧠 Train Month-End Model</button>
+              <span class="state-badge badge-idle" id="waterTankStatusBadge">OFFLINE</span>
+            </div>
+
+            <div class="hmd-big-tank-wrap">
+              <div class="hmd-big-tank" aria-label="1KL Big Water Tank">
+                <div class="hmd-tank-cap"></div>
+                <div class="hmd-tank-ticks">
+                  <span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span>
+                </div>
+                <div class="hmd-tank-liquid" id="waterTankLiquid" style="height: 0%;">
+                  <div class="hmd-tank-wave"></div>
+                </div>
+                <div class="hmd-tank-overlay">
+                  <strong id="waterTankPctBig">0%</strong>
+                  <span id="waterTankFeetBig">0.00 ft</span>
+                  <small id="waterTankLitersBig">0 / 1000 L</small>
+                </div>
+              </div>
+
+              <div style="flex:1; min-width:220px;">
+                <div class="weekly-quota-head">
+                  <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
+                  <strong id="waterTankLitersBadge" class="quota-badge">0 / 1000 L (0%)</strong>
+                </div>
+                <div class="weekly-quota-track" style="margin-top:8px;">
+                  <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 0%;"></div>
+                </div>
+                <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:8px;">
+                  Offline / No ESP data — all values 0
+                </div>
+                <div class="quick-power-strip" style="margin-top:10px;">
+                  <div class="qp-pill"><span>DISTANCE</span><strong id="wtDistanceCm">0.0 cm</strong></div>
+                  <div class="qp-pill"><span>DEPTH (FT)</span><strong id="wtWaterDepthFt">0.00 ft</strong></div>
+                  <div class="qp-pill"><span>DEPTH (CM)</span><strong id="wtWaterDepthCm">0.0 cm</strong></div>
+                  <div class="qp-pill"><span>VOLUME</span><strong id="wtVolumeLiters">0 L</strong></div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+                  <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
+                  <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
+                  <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF</button>
+                  <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                    <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
+                  </label>
+                </div>
+                <div class="extend-custom-row" style="margin-top:10px;">
+                  <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
+                  <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-card glass-card hmd-card-anim" style="margin-top:18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">ALL-DAY WATER HISTORY, CLOUD BACKUP &amp; MONTH-END MODEL</span>
+                <h2>📊 Daily Water History &amp; Average Liters Predictor</h2>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="glass-button btn-secondary" onclick="App.syncAllDataToCloud()">☁️ Sync Cloud</button>
+                <button type="button" class="glass-button btn-primary" onclick="App.trainWaterMonthModel()">🧠 Train Month Model</button>
+              </div>
             </div>
             <div class="analytics-metrics-grid" style="margin-top:10px;">
               <div class="metric-box box-on">
@@ -1316,14 +1269,58 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- DEDICATED PAGE: LIVE CAMERA HISTORY & RECORDINGS                    -->
+        <!-- PAGE 3: LIVE CAMERA (SIGNAL LOST FRAME + FIREBASE VIDEO + 5M REC)   -->
         <!-- =================================================================== -->
         <section id="viewCamera" class="view-page">
-          <div class="grid-card glass-card hmd-card-anim">
+          <div id="cameraLiveCard" class="grid-card glass-card hmd-card-anim">
             <div class="card-header">
               <div class="card-title-group">
-                <span class="eyebrow">ESP32-CAM // LIVE STATUS &amp; RECORDING LOG</span>
-                <h2>📹 Camera Activity &amp; Recording History</h2>
+                <span class="eyebrow">FIREBASE LIVE FOOTAGE &amp; ESP32-CAM // RELAY 4 (D0)</span>
+                <h2>📹 Live Camera &amp; 5-Min Cloud Recording</h2>
+              </div>
+              <span class="state-badge badge-idle" id="cameraRecBadge">SIGNAL LOST</span>
+            </div>
+
+            <div class="hmd-cam-frame">
+              <img id="cameraStreamImg" alt="Live Camera Feed" style="width:100%; height:100%; object-fit:contain; display:none;" crossorigin="anonymous">
+              <canvas id="cameraRecordCanvas" style="display:none;"></canvas>
+              <div id="cameraPlaceholder" class="hmd-cam-lost">
+                <div class="hmd-cam-lost-badge">NO SIGNAL</div>
+                <strong>SIGNAL LOST FROM CAMERA / SERVER</strong>
+                <span id="cameraLostSub">Connect Direct ESP32-CAM or Firebase Live Stream below</span>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+              <button type="button" id="btnCameraPower" class="glass-button btn-secondary" onclick="App.toggleCameraPower()">⚡ Cam Power (D0): OFF</button>
+              <button type="button" id="btnCameraStreamToggle" class="glass-button btn-primary" onclick="App.toggleCameraStream()">▶ Connect Stream</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+              <select id="selectCameraSource" class="glass-input" onchange="App.onCameraSourceChange()">
+                <option value="firebase">☁️ Firebase Live Footage</option>
+                <option value="direct">📡 Direct ESP32-CAM MJPEG</option>
+              </select>
+              <select id="selectCameraMaxMins" class="glass-input">
+                <option value="60">Max Rec: 1 Min</option>
+                <option value="180">Max Rec: 3 Min</option>
+                <option value="300" selected>Max Rec: 5 Min (300s)</option>
+              </select>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="text" id="inputCameraStreamUrl" placeholder="http://192.168.4.50:81/stream" value="http://192.168.4.50:81/stream">
+              <button type="button" class="glass-button btn-secondary" onclick="App.captureCameraSnapshot()">📸 Snap</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+              <button type="button" id="btnCameraRecord" class="glass-button btn-danger" onclick="App.toggleCameraRecording()">⏺ Start Recording (5m)</button>
+              <button type="button" class="glass-button btn-secondary" onclick="App.syncAllDataToCloud()">☁️ Sync Clips to Cloud</button>
+            </div>
+          </div>
+
+          <div class="grid-card glass-card hmd-card-anim" style="margin-top:18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">CAMERA SESSIONS &amp; CLOUD RECORDING LOG</span>
+                <h2>🗂️ Camera Activity History</h2>
               </div>
               <button type="button" class="glass-button btn-primary" onclick="App.trainCameraMonthModel()">🧠 Summarize Month</button>
             </div>
@@ -1353,16 +1350,41 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- DEDICATED PAGE: MOTION SENSOR & OUTSIDE LIGHT HISTORY               -->
+        <!-- PAGE 4: MOTION SENSOR & OUTSIDE LIGHT + HISTORY                     -->
         <!-- =================================================================== -->
         <section id="viewMotion" class="view-page">
-          <div class="grid-card glass-card hmd-card-anim">
+          <div id="motionLightCard" class="grid-card glass-card hmd-card-anim">
             <div class="card-header">
               <div class="card-title-group">
-                <span class="eyebrow">D3 PIR MOTION // OUTSIDE LIGHT DAILY HISTORY</span>
-                <h2>🚶 Motion Sensor &amp; Light Usage Log</h2>
+                <span class="eyebrow">D3 (GPIO0) PIR MOTION -> RELAY 2 (D4) OUTSIDE LIGHT</span>
+                <h2>🚶 Motion Sensor &amp; Outside Light</h2>
               </div>
-              <button type="button" class="glass-button btn-primary" onclick="App.trainMotionMonthModel()">🧠 Avg Triggers Model</button>
+              <span class="state-badge badge-idle" id="motionStatusBadge">OFFLINE</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Outside Light: OFF</button>
+              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
+                </label>
+              </div>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
+            </div>
+          </div>
+
+          <div class="grid-card glass-card hmd-card-anim" style="margin-top:18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">OUTSIDE LIGHT DAILY HISTORY &amp; CLOUD BACKUP</span>
+                <h2>📊 Motion Sensor &amp; Light Usage Log</h2>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="glass-button btn-secondary" onclick="App.syncAllDataToCloud()">☁️ Sync Cloud</button>
+                <button type="button" class="glass-button btn-primary" onclick="App.trainMotionMonthModel()">🧠 Avg Triggers Model</button>
+              </div>
             </div>
             <div class="analytics-metrics-grid" style="margin-top:10px;">
               <div class="metric-box box-on">

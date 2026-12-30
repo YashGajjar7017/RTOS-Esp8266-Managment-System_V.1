@@ -31,7 +31,7 @@ const App = (() => {
     connectionMode: 'local', // 'local' or 'cloud'
     _connSwitchSeq: 0,
     _lastModeClickMs: 0,
-    activeView: 'control',   // 'control', 'timers', 'analytics', 'users', 'cloud', 'settings'
+    activeView: 'water',     // Default landing page: 'water', 'control', 'camera', 'motion', ...
     pollInterval: null,
     uptimeTimer: null,
     simulated: false,
@@ -582,7 +582,7 @@ const App = (() => {
     // Returning after >10s background pause: always open cleanly at top of Relay Control (Cooldown / Timer), never scrolled down onto Extra Time Grant!
     if (state.currentUser && idleGapMs > 10000) {
       if (state.activeView !== 'control') {
-        switchView('control');
+        switchView('water');
       } else {
         requestAnimationFrame(scrollDashboardToTop);
       }
@@ -902,7 +902,7 @@ const App = (() => {
       dashSec.style.display = 'flex';
     }
 
-    switchView('control');
+    switchView('water');
     // Seed sensible Start/End Date & Time schedule inputs if empty
     const qs = document.getElementById('quickSchedStartDt');
     const qe = document.getElementById('quickSchedStopDt');
@@ -8588,6 +8588,10 @@ const App = (() => {
     }
     if (pctBig) pctBig.textContent = `${Math.round(pct)}%`;
     if (ftBig) ftBig.textContent = `${depthFt.toFixed(2)} ft`;
+    const litBig = document.getElementById('waterTankLitersBig');
+    if (litBig) litBig.textContent = `${liters} / ${Math.round(cap)} L`;
+    const warnBanner = document.getElementById('waterEmptyWarningBanner');
+    if (warnBanner) warnBanner.style.display = (isOnline && pct <= 5) ? 'flex' : 'none';
 
     const elDist = document.getElementById('wtDistanceCm');
     const elDepthFt = document.getElementById('wtWaterDepthFt');
@@ -8882,26 +8886,70 @@ const App = (() => {
     toast(`ESP Camera Power (Relay 4 / D0) ${nextOn ? 'ON' : 'OFF'}`, 'info');
   }
 
+  let _firebaseCamTimer = null;
+  let _camRecTimeout = null;
+
+  function onCameraSourceChange() {
+    const src = document.getElementById('selectCameraSource')?.value || 'firebase';
+    const urlInp = document.getElementById('inputCameraStreamUrl');
+    if (urlInp) urlInp.style.display = (src === 'direct') ? 'block' : 'none';
+  }
+
   function toggleCameraStream() {
     const img = document.getElementById('cameraStreamImg');
     const ph = document.getElementById('cameraPlaceholder');
     const btn = document.getElementById('btnCameraStreamToggle');
+    const srcMode = document.getElementById('selectCameraSource')?.value || 'firebase';
     const url = (document.getElementById('inputCameraStreamUrl')?.value || '').trim();
-    if (!img || !url) return;
+    if (!img) return;
+
     if (img.style.display === 'none') {
-      img.src = url;
-      img.style.display = 'block';
-      if (ph) ph.style.display = 'none';
-      if (btn) btn.textContent = '⏹ Stop Stream';
-      recordCameraEvent('Stream', 'LIVE', url);
+      if (srcMode === 'firebase') {
+        const fbHost = (state.firebaseHost || 'cyber-relay-rtos-default-rtdb.firebaseio.com').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+        const fbAuth = state.firebaseAuth ? `?auth=${encodeURIComponent(state.firebaseAuth)}` : '';
+        const pollFirebaseFrame = async () => {
+          try {
+            const r = await fetch(`https://${fbHost}/esp8266_relay/camera/live.json${fbAuth}`, { cache: 'no-store' });
+            const d = await r.json();
+            if (d && d.frame) {
+              img.src = d.frame;
+              img.style.display = 'block';
+              if (ph) ph.style.display = 'none';
+            } else {
+              img.style.display = 'none';
+              if (ph) ph.style.display = 'flex';
+            }
+          } catch (e) {
+            img.style.display = 'none';
+            if (ph) ph.style.display = 'flex';
+          }
+        };
+        pollFirebaseFrame();
+        _firebaseCamTimer = setInterval(pollFirebaseFrame, 900);
+        if (btn) btn.textContent = '⏹ Stop Firebase Feed';
+        recordCameraEvent('Firebase Stream', 'CONNECTED', fbHost);
+        toast('Listening for Firebase Live Video Footage...', 'info');
+      } else {
+        if (!url) return;
+        img.src = url;
+        img.onerror = () => {
+          img.style.display = 'none';
+          if (ph) ph.style.display = 'flex';
+        };
+        img.style.display = 'block';
+        if (ph) ph.style.display = 'none';
+        if (btn) btn.textContent = '⏹ Stop Stream';
+        recordCameraEvent('Direct Stream', 'LIVE', url);
+        toast('Connecting to ESP32-CAM live stream...', 'info');
+      }
       updatePeripheralsUI();
-      toast('Connecting to ESP32-CAM live stream...', 'info');
     } else {
+      if (_firebaseCamTimer) { clearInterval(_firebaseCamTimer); _firebaseCamTimer = null; }
       img.src = '';
       img.style.display = 'none';
-      if (ph) ph.style.display = 'block';
+      if (ph) ph.style.display = 'flex';
       if (btn) btn.textContent = '▶ Connect Stream';
-      recordCameraEvent('Stream', 'STOPPED', 'Disconnected');
+      recordCameraEvent('Stream', 'STOPPED', 'Signal Closed');
       updatePeripheralsUI();
     }
   }
@@ -8931,17 +8979,19 @@ const App = (() => {
     const badge = document.getElementById('cameraRecBadge');
     if (_camRecorder && _camRecorder.state === 'recording') {
       _camRecorder.stop();
+      if (_camRecTimeout) { clearTimeout(_camRecTimeout); _camRecTimeout = null; }
       cancelAnimationFrame(_camRecRaf);
-      if (btn) btn.textContent = '⏺ Start Recording';
-      if (badge) { badge.textContent = 'STANDBY'; badge.className = 'state-badge badge-idle'; }
+      if (btn) btn.textContent = '⏺ Start Recording (5m)';
+      if (badge) { badge.textContent = 'SIGNAL LOST'; badge.className = 'state-badge badge-idle'; }
       return;
     }
     if (!img || img.style.display === 'none' || !canvas.captureStream) {
-      toast('Connect live stream first to record video!', 'warning');
+      toast('Connect live stream or Firebase footage first to record!', 'warning');
       return;
     }
+    const maxSecs = Math.min(300, Math.max(10, parseInt(document.getElementById('selectCameraMaxMins')?.value || '300', 10) || 300));
     canvas.width = img.naturalWidth || 640;
-    canvas.height = img.naturalHeight || 480;
+    canvas.height = img.naturalHeight || 360;
     const ctx = canvas.getContext('2d');
     const drawFrame = () => {
       if (img.naturalWidth) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -8958,15 +9008,59 @@ const App = (() => {
       a.href = URL.createObjectURL(blob);
       a.download = `HMD-LiveRec-${Date.now()}.webm`;
       a.click();
-      recordCameraEvent('Recording', 'SAVED', a.download);
+      recordCameraEvent('Recording', 'SAVED', `${a.download} (Max ${Math.round(maxSecs / 60)}m)`);
       updatePeripheralsUI();
       toast('Live recording saved (.webm)!', 'success');
     };
     _camRecorder.start();
-    recordCameraEvent('Recording', 'STARTED', 'WebM 15fps');
+    _camRecTimeout = setTimeout(() => {
+      if (_camRecorder && _camRecorder.state === 'recording') {
+        _camRecorder.stop();
+        cancelAnimationFrame(_camRecRaf);
+        toast(`Max recording limit (${Math.round(maxSecs / 60)} min) reached — saved!`, 'info');
+      }
+    }, maxSecs * 1000);
+    recordCameraEvent('Recording', 'STARTED', `Up to ${Math.round(maxSecs / 60)} min`);
     if (btn) btn.textContent = '⏹ Stop & Save Video';
     if (badge) { badge.textContent = '● REC'; badge.className = 'state-badge badge-lockout'; }
-    toast('Live recording started!', 'success');
+    toast(`Live recording started (up to ${Math.round(maxSecs / 60)} min)!`, 'success');
+  }
+
+  async function syncAllDataToCloud() {
+    const backup = {
+      waterHistory: JSON.parse(localStorage.getItem('hmd_water_history') || '{}'),
+      motionHistory: JSON.parse(localStorage.getItem('hmd_motion_history') || '{}'),
+      cameraHistory: JSON.parse(localStorage.getItem('hmd_camera_history') || '[]'),
+      calendarMap: state.calendarMap || {},
+      syncedAt: new Date().toISOString(),
+      by: state.currentUser?.username || 'HMD_User'
+    };
+    let okCount = 0;
+    try {
+      const fbHost = (state.firebaseHost || 'cyber-relay-rtos-default-rtdb.firebaseio.com').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+      const fbAuth = state.firebaseAuth ? `?auth=${encodeURIComponent(state.firebaseAuth)}` : '';
+      const r1 = await fetch(`https://${fbHost}/esp8266_relay/hmd_backup.json${fbAuth}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(backup)
+      });
+      if (r1.ok) okCount++;
+    } catch (e) {}
+    try {
+      const vUrl = (state.vercelUrl || 'https://rtos-esp-8266-relay-management.vercel.app').replace(/\/+$/, '');
+      const r2 = await fetch(`${vUrl}/api/auth`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_data',
+          username: state.currentUser?.username || 'Yash_Gajjar',
+          token: state.currentUser?.token || '',
+          data: { hmdBackup: backup }
+        })
+      });
+      if (r2.ok) okCount++;
+    } catch (e) {}
+    toast(okCount > 0 ? `Synced & backed up all data to Cloud (${okCount} endpoints)!` : 'Cloud backup failed (check internet)', okCount > 0 ? 'success' : 'error');
   }
 
   // Public Interface
@@ -8975,6 +9069,8 @@ const App = (() => {
     trainWaterMonthModel,
     trainCameraMonthModel,
     trainMotionMonthModel,
+    syncAllDataToCloud,
+    onCameraSourceChange,
     setWaterMode,
     toggleWaterMotor,
     saveWaterConfig,

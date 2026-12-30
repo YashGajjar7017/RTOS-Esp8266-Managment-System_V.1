@@ -76,6 +76,7 @@ public:
   void soundAckBuzzer();                // 3-tone audio acknowledge confirmation
   void soundOtaOkBeeps(bool blocking = false);   // 3 crisp beeps for Wireless OTA Success
   void soundOtaFailBeeps(bool blocking = false); // 2 long beeps for Wireless OTA Fail
+  void soundWaterEmpty7Beeps();                 // 7 warning beeps when 1KL tank has NO WATER
   void soundDroneStartupTune();         // FPV/Drone ESC + Flight Controller boot chime (Req 2)
   void triggerSuspiciousAlarm();        // 10-second high/low pitch siren for disabled touch press in lockdown
   void triggerOneMinuteSiren() { triggerSuspiciousAlarm(); }
@@ -334,6 +335,7 @@ private:
   unsigned long _waterSlaveLastSeenMs;
   int _waterSlaveRssi;
   unsigned long _lastUltrasonicMs;
+  bool _waterEmptyAlertSent;
 
   void applyRelayHardware(int index, bool active);
   void transitionRelayTo(int index, SystemMode newMode);

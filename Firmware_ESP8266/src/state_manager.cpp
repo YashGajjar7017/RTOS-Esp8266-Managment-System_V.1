@@ -117,7 +117,8 @@ StateManager::StateManager() :
   _waterHighPct(95),
   _waterSlaveLastSeenMs(0),
   _waterSlaveRssi(0),
-  _lastUltrasonicMs(0)
+  _lastUltrasonicMs(0),
+  _waterEmptyAlertSent(false)
 {
   _pendingUnsyncedAuthor[0] = '\0';
   strncpy(_timeSource, "WAIT_SYNC", sizeof(_timeSource) - 1);
@@ -2834,6 +2835,18 @@ void StateManager::sampleWaterUltrasonic() {
       setWaterMotor(false, "AUTO_PUMP_FULL");
     }
   }
+  if (pct <= 5.0f) {
+    if (!_waterEmptyAlertSent) {
+      _waterEmptyAlertSent = true;
+      _hasPendingAlert = true;
+      snprintf(_alertMsg, sizeof(_alertMsg), "NO WATER ALERT: 1KL Tank is EMPTY (0%%)!");
+      _telemetryDirty = true;
+      addSystemLog("NO_WATER", "1KL Tank EMPTY -> 7x Warning Beeps + Phone Alert");
+      soundWaterEmpty7Beeps();
+    }
+  } else if (pct >= 15.0f) {
+    _waterEmptyAlertSent = false;
+  }
 }
 
 void StateManager::updateWaterFromSlave(float distanceCm, float levelPct, float liters, int rssi) {
@@ -2858,6 +2871,36 @@ void StateManager::updateWaterFromSlave(float distanceCm, float levelPct, float 
         setWaterMotor(false, "SLAVE_AUTO_FULL");
       }
     }
+    if (_waterPercent <= 5.0f) {
+      if (!_waterEmptyAlertSent) {
+        _waterEmptyAlertSent = true;
+        _hasPendingAlert = true;
+        snprintf(_alertMsg, sizeof(_alertMsg), "NO WATER ALERT: 1KL Tank is EMPTY (0%%)!");
+        _telemetryDirty = true;
+        addSystemLog("NO_WATER", "Slave 1KL Tank EMPTY -> 7x Warning Beeps + Phone Alert");
+        soundWaterEmpty7Beeps();
+      }
+    } else if (_waterPercent >= 15.0f) {
+      _waterEmptyAlertSent = false;
+    }
+  }
+}
+
+void StateManager::soundWaterEmpty7Beeps() {
+  if (_buzzerSilentMode) {
+    noTone(PIN_BUZZER);
+    digitalWrite(PIN_BUZZER, LOW);
+    return;
+  }
+  pinMode(PIN_BUZZER, OUTPUT);
+  noTone(PIN_BUZZER);
+  for (int i = 0; i < 7; i++) {
+    tone(PIN_BUZZER, (i % 2 == 0) ? 2400 : 1850);
+    delay(110);
+    noTone(PIN_BUZZER);
+    digitalWrite(PIN_BUZZER, LOW);
+    delay(85);
+    ESP.wdtFeed();
   }
 }
 
