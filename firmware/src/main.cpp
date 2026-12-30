@@ -13,9 +13,10 @@
 #include "rtos_tasks.h"
 #include "serial_capture.h"
 
-// Task 1: High frequency capacitive touch sensor polling & debouncing (15 ms)
+// Task 1: High frequency capacitive touch & D3 PIR motion sensor polling (15 ms)
 void taskTouchSensor() {
   stateManager.handleTouchSensor();
+  stateManager.handleMotionSensor();
 }
 
 // Task 2: 1 Hz Clock Tick & Countdown decrements (1000 ms)

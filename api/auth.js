@@ -107,5 +107,99 @@ module.exports = async (req, res) => {
     return res.status(200).json({ success: true, valid });
   }
 
+  // Centralized Access Token & QR Pass Generation (Vercel Authority, not ESP)
+  if (action === 'token_issue') {
+    const authHdr = req.headers.authorization || '';
+    const rawAdminTok = body.adminToken || (authHdr.startsWith('Bearer ') ? authHdr.slice(7) : '');
+    const adminClaims = verifyToken(rawAdminTok);
+    const issuedBy = String((adminClaims && adminClaims.username) || body.issuedBy || '').trim();
+    const isAdminUser = (adminClaims && adminClaims.role === 'admin') || issuedBy.toLowerCase() === 'yash_gajjar';
+    if (!isAdminUser) {
+      return res.status(403).json({ success: false, message: 'Admin authorization required to issue centralized access tokens' });
+    }
+
+    const targetUser = String(body.username || 'Mahi_Gajjar').trim();
+    const targetRole = String(body.role || 'guarded_operator').trim();
+    const ttlHours = Math.max(1, Math.min(720, Number(body.ttlHours || 24)));
+    const now = Date.now();
+    const expiresAt = now + ttlHours * 3600 * 1000;
+    const tokenId = sha256(`${targetUser}:${now}:${Math.random()}`).slice(0, 12);
+
+    const token = signToken({
+      tid: tokenId,
+      username: targetUser,
+      role: targetRole,
+      issuedBy: issuedBy || 'Yash_Gajjar',
+      iat: now,
+      exp: expiresAt
+    });
+    const qrToken = `CYBER_VT:${token}`;
+
+    const tokenRegistry = (await storeGet('accessTokens', {})) || {};
+    tokenRegistry[tokenId] = {
+      id: tokenId,
+      username: targetUser,
+      role: targetRole,
+      issuedBy: issuedBy || 'Yash_Gajjar',
+      createdAt: now,
+      expiresAt,
+      revoked: false
+    };
+    const backend = await storeSet('accessTokens', tokenRegistry);
+    return res.status(200).json({
+      success: true,
+      tokenId,
+      username: targetUser,
+      role: targetRole,
+      token,
+      qrToken,
+      expiresAt,
+      storageBackend: backend
+    });
+  }
+
+  if (action === 'token_verify') {
+    let rawTok = String(body.token || body.qrToken || '').trim();
+    if (rawTok.startsWith('CYBER_VT:')) rawTok = rawTok.slice(9).trim();
+    const claims = verifyToken(rawTok);
+    if (!claims || !claims.username) {
+      return res.status(401).json({ success: false, valid: false, message: 'Invalid or tampered Vercel access token' });
+    }
+    if (claims.exp && Date.now() > Number(claims.exp)) {
+      return res.status(401).json({ success: false, valid: false, expired: true, message: 'Access token expired' });
+    }
+    const tokenRegistry = (await storeGet('accessTokens', {})) || {};
+    if (claims.tid && tokenRegistry[claims.tid] && tokenRegistry[claims.tid].revoked) {
+      return res.status(403).json({ success: false, valid: false, revoked: true, message: 'Access token revoked by Admin' });
+    }
+    return res.status(200).json({
+      success: true,
+      valid: true,
+      tokenId: claims.tid || '',
+      username: claims.username,
+      role: claims.role || 'guarded_operator',
+      issuedBy: claims.issuedBy || 'Yash_Gajjar',
+      expiresAt: claims.exp || null,
+      token: rawTok
+    });
+  }
+
+  if (action === 'token_list') {
+    const tokenRegistry = (await storeGet('accessTokens', {})) || {};
+    const list = Object.values(tokenRegistry).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 30);
+    return res.status(200).json({ success: true, tokens: list });
+  }
+
+  if (action === 'token_revoke') {
+    const tokenId = String(body.tokenId || '').trim();
+    if (!tokenId) return res.status(400).json({ success: false, message: 'Missing tokenId' });
+    const tokenRegistry = (await storeGet('accessTokens', {})) || {};
+    if (tokenRegistry[tokenId]) {
+      tokenRegistry[tokenId].revoked = true;
+      await storeSet('accessTokens', tokenRegistry);
+    }
+    return res.status(200).json({ success: true, revoked: tokenId });
+  }
+
   return res.status(400).json({ success: false, message: 'Unsupported auth action' });
 };

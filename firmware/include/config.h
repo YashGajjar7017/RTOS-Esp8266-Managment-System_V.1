@@ -8,18 +8,36 @@
  */
 
 // -------------------------------------------------------------------------
-// 1. HARDWARE PIN DEFINITIONS
+// 1. HARDWARE PIN DEFINITIONS (ALL NODEMCU PINS UTILIZED)
 // -------------------------------------------------------------------------
 #define USE_PHYSICAL_GPIO1_FOR_RELAY false // Set to true if physically wired to ESP-01 / TX (GPIO1)
 
 #if USE_PHYSICAL_GPIO1_FOR_RELAY
   #define PIN_RELAY          1    // GPIO1 (TXD0)
 #else
-  #define PIN_RELAY          5    // GPIO5 (NodeMCU D1) - standard safe pin
+  #define PIN_RELAY          5    // GPIO5 (NodeMCU D1) - Relay 1: Ola EV Bike Management
 #endif
 
 // Touch Sensor Pin (TTP223 Capacitive Touch Module)
-#define PIN_TOUCH            4    // GPIO4 (NodeMCU D2)
+#define PIN_TOUCH            4    // GPIO4 (NodeMCU D2) - Manual EV Trigger / Tamper
+
+// PIR Motion Sensor Pin (D3 = GPIO0) -> Triggers Relay 2 (Gallery Outside Light)
+// Note: GPIO0 is boot-strapped HIGH; ensure PIR sensor idles HIGH or uses pull-up at boot
+#define PIN_MOTION           0    // GPIO0 (NodeMCU D3) - PIR Motion Sensor
+#define MOTION_ACTIVE_LEVEL  HIGH
+#define MOTION_HOLD_SEC_DEF  120  // Auto-off hold time (seconds) after motion stops
+
+// Multi-Relay Outputs (Compact 4-Channel PCB / Shrink Box)
+#define PIN_RELAY_2          2    // GPIO2 (NodeMCU D4) - Relay 2: Gallery / Outside Light
+#define PIN_RELAY_3          14   // GPIO14 (NodeMCU D5) - Relay 3: Water Supply Motor
+#define PIN_RELAY_4          16   // GPIO16 (NodeMCU D0) - Relay 4: ESP32-CAM Live Recording Power
+
+// 1KL (1000L) Water Tank Ultrasonic Sensor (Wired Mode on D6/D7)
+#define PIN_ULTRASONIC_TRIG  12   // GPIO12 (NodeMCU D6) - HC-SR04 / JSN-SR04T TRIG
+#define PIN_ULTRASONIC_ECHO  13   // GPIO13 (NodeMCU D7) - HC-SR04 / JSN-SR04T ECHO
+#define WATER_TANK_CAPACITY_L 1000.0f // 1KL = 1000 Liters
+#define WATER_TANK_HEIGHT_CM  120.0f  // Default tank depth in cm
+#define WATER_TANK_FULL_CM    15.0f   // Sensor deadband/full distance from top (cm)
 
 // Buzzer Output Pin (NodeMCU D8 = GPIO15)
 #define PIN_BUZZER           15   // GPIO15 (NodeMCU D8) - Beep on Relay ON/OFF switch

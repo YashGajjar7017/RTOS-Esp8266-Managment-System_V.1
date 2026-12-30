@@ -519,6 +519,25 @@ void CloudClient::processCommandPayload(const String& payload) {
     stateManager.restartRelay(relayId, requestedBy);
   } else if (strcmp_P(action, PSTR("TOGGLE")) == 0) {
     stateManager.toggleRelay(relayId, requestedBy);
+  } else if (strcmp_P(action, PSTR("WATER_MOTOR")) == 0) {
+    bool on = doc["on"] | !stateManager.isWaterMotorOn();
+    stateManager.setWaterMotor(on, requestedBy);
+  } else if (strcmp_P(action, PSTR("WATER_CONFIG")) == 0) {
+    const char* modeStr = doc["mode"] | "wired";
+    uint8_t mode = (strcmp(modeStr, "wireless") == 0) ? 1 : 0;
+    float h = doc["tankHeightCm"] | stateManager.getWaterTankHeightCm();
+    float cap = doc["capacityLiters"] | stateManager.getWaterTankCapacityL();
+    bool autoPump = doc["autoPump"] | stateManager.isWaterAutoPump();
+    uint8_t lowP = doc["lowPct"] | stateManager.getWaterLowPct();
+    uint8_t highP = doc["highPct"] | stateManager.getWaterHighPct();
+    stateManager.setWaterConfig(mode, h, cap, autoPump, lowP, highP);
+  } else if (strcmp_P(action, PSTR("MOTION_CONFIG")) == 0) {
+    bool autoLight = doc["autoLight"] | stateManager.isMotionAutoLight();
+    uint16_t holdSec = doc["holdSec"] | stateManager.getMotionHoldSec();
+    stateManager.setMotionConfig(autoLight, holdSec);
+  } else if (strcmp_P(action, PSTR("CAMERA_POWER")) == 0) {
+    bool on = doc["on"] | !stateManager.isCameraPowerOn();
+    stateManager.setCameraPower(on, requestedBy);
   } else if (strcmp_P(action, PSTR("RESET_LOCKOUT")) == 0) {
     stateManager.resetRelayLockout(relayId, requestedBy);
   } else if (strcmp_P(action, PSTR("SILENCE_SIREN")) == 0 || strcmp_P(action, PSTR("STOP_SIREN")) == 0) {

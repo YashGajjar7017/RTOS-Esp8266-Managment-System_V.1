@@ -1040,7 +1040,28 @@ const App = (() => {
     return (h >>> 0).toString(36);
   }
 
-  function loginWithQrToken(rawToken, silentFail = false) {
+  function isSevenHourWindowDay(d) {
+    const dt = d instanceof Date ? d : new Date();
+    const w = dt.getDay(); // 0=Sun, 1=Mon, 6=Sat
+    return (w === 6 || w === 0 || w === 1);
+  }
+
+  function recordLocalCalendarExtra(addSec, author, isCycle = false) {
+    const nowD = new Date();
+    const ymd = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+    const existing = state.calendarMap[ymd] || { d: ymd, s: 0, c: 0, o: 0, e: 0, la: '', a: '' };
+    existing.e = (parseInt(existing.e || 0, 10) || 0) + Math.max(0, Math.round(addSec || 0));
+    if (isCycle) existing.c = (parseInt(existing.c || 0, 10) || 0) + 1;
+    const who = (author && String(author).trim()) || (state.currentUser && state.currentUser.username) || 'Yash_Gajjar';
+    existing.la = who;
+    if (!existing.a) existing.a = who;
+    else if (!existing.a.includes(who)) existing.a = `${existing.a}, ${who}`;
+    state.calendarMap[ymd] = existing;
+    try { localStorage.setItem('cyberrelay_calendar_cache', JSON.stringify(state.calendarMap)); } catch (e) {}
+    if (typeof renderCalendar === 'function') renderCalendar();
+  }
+
+  async function loginWithQrToken(rawToken, silentFail = false) {
     try {
       let cleaned = String(rawToken || '').trim();
       if (!cleaned) return false;
@@ -1048,6 +1069,39 @@ const App = (() => {
         const idx = cleaned.indexOf('qr=');
         cleaned = decodeURIComponent(cleaned.slice(idx + 3).split('&')[0]);
       }
+
+      // Centralized Vercel Access Token verification (CYBER_VT:...)
+      if (cleaned.startsWith('CYBER_VT:')) {
+        const vUrl = (state.vercelUrl || 'https://rtos-esp-8266-relay-management.vercel.app').replace(/\/+$/, '');
+        const res = await fetch(`${vUrl}/api/auth`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'token_verify', token: cleaned })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.valid) {
+          if (!silentFail) toast(data.message || 'Vercel Access Token invalid or revoked!', 'error');
+          return false;
+        }
+        let matched = findUser(data.username);
+        if (!matched) {
+          matched = {
+            id: Date.now(),
+            username: data.username,
+            role: data.role || 'guarded_operator',
+            label: data.role === 'admin' ? 'Super Administrator' : (data.role === 'guarded_operator' ? 'Guarded Operator' : 'Guest Analytics'),
+            password: ''
+          };
+          state.users.push(matched);
+        }
+        vibrate([40, 60, 40]);
+        toast(`Vercel Token Verified! Signed in as ${matched.username}`, 'success');
+        savePermanentSession(matched, data.token);
+        showDashboardView();
+        startPolling();
+        return true;
+      }
+
       if (cleaned.startsWith('CYBER_QR:')) {
         cleaned = atob(cleaned.slice(9));
       }
@@ -3546,6 +3600,21 @@ const App = (() => {
     if (data.dayAllocation) {
       state.system.dayAllocation = String(data.dayAllocation);
     }
+    if (data.sevenHourWindowOpen !== undefined) {
+      state.system.sevenHourWindowOpen = (data.sevenHourWindowOpen === true);
+    }
+    if (data.sevenHourAvailableToday !== undefined) {
+      state.system.sevenHourAvailableToday = (data.sevenHourAvailableToday === true);
+    }
+    if (data.waterTank) {
+      state.waterTank = { ...(state.waterTank || {}), ...data.waterTank };
+    }
+    if (data.motionLight) {
+      state.motionLight = { ...(state.motionLight || {}), ...data.motionLight };
+    }
+    if (data.camera) {
+      state.camera = { ...(state.camera || {}), ...data.camera };
+    }
     if (data.silentMode !== undefined) {
       state.system.silentMode = (data.silentMode === true);
     }
@@ -4180,6 +4249,21 @@ const App = (() => {
     const hasExtraBank = !!(state.extraBank && (state.extraBank.remainingSec || 0) > 0);
     const totalBankSec = getEffectivePowerBankSec();
     const sundayBankSec = Math.max(parseInt(state.system.sundayRemainingSec || state.system.pendingSundaySec || 0, 10) || 0, Math.max(0, totalBankSec - (state.extraBank?.remainingSec || 0)));
+    const is7hDay = (state.system.sevenHourWindowOpen !== undefined) ? state.system.sevenHourWindowOpen : isSevenHourWindowDay();
+
+    // Tue-Fri: Counted as Extra Time only (not 7h weekly timer)
+    if (!is7hDay && (state.selectedRelayId || 1) === 1) {
+      if (hasExtraBank) {
+        toast('Tue–Fri Window: Starting from Extra Time Bank...', 'info');
+        await startExtraTimeBank();
+        return;
+      }
+      if (state.currentUser.role !== 'admin') {
+        toast('Tue–Fri Window: 7h timer is only for Sat/Sun/Mon. Ask Admin for Extra Time.', 'warning');
+        return;
+      }
+    }
+
     if (r.mode === 'LOCKOUT') {
       if (sourceMode !== 'power_bank' && hasExtraBank && sundayBankSec <= 0) {
         await startExtraTimeBank();
@@ -4620,6 +4704,7 @@ const App = (() => {
         requestedBy: state.currentUser.username
       });
       cacheBankLocally(false);
+      recordLocalCalendarExtra(bankSeconds, state.currentUser.username, false);
       toast(`Extra Time (+${hoursStr}h) sent via Cloud! Touch D2 or click Start when ready.`, 'success');
     } else {
       try {
@@ -4637,6 +4722,7 @@ const App = (() => {
         const data = await safeParseJsonWithRaw(res);
         if (!res.ok) throw new Error((data && (data.message || data.error)) || 'Extra time grant failed');
         cacheBankLocally(false);
+        recordLocalCalendarExtra(bankSeconds, state.currentUser.username, false);
         toast((data && data.message) || `Banked +${hoursStr}h extra time! Press D2 touch or Start to begin.`, 'success');
         fetchStatus();
       } catch (e) {
@@ -6747,6 +6833,7 @@ const App = (() => {
     safeRun(update4x4WidgetUI);
     safeRun(updateHardwareTiles);
     safeRun(updateActionButtons);
+    safeRun(updatePeripheralsUI);
     safeRun(updateAnalyticsDisplay);
     safeRun(updateSidebarBadges);
     safeRun(updateDiagnosticsDisplay);
@@ -7636,19 +7723,49 @@ const App = (() => {
     }
   }
 
-  function generateAccountQrCode() {
+  async function generateAccountQrCode() {
     if (!state.currentUser || state.currentUser.role !== 'admin') {
       toast('Only Admin can generate Direct Access QR Codes', 'error');
       return;
     }
     const targetName = document.getElementById('selectAdminOtpUser')?.value || 'Mahi_Gajjar';
     const userObj = findUser(targetName) || { username: targetName, role: 'guarded_operator' };
-    const compactPayload = JSON.stringify({
-      u: userObj.username,
-      r: userObj.role,
-      k: computeQrSig(userObj.username, userObj.role)
-    });
-    const qrToken = 'CYBER_QR:' + btoa(compactPayload);
+    let qrToken = '';
+
+    // Centralized Access Token generation via Vercel Server (not ESP)
+    try {
+      const vUrl = (state.vercelUrl || 'https://rtos-esp-8266-relay-management.vercel.app').replace(/\/+$/, '');
+      const res = await fetch(`${vUrl}/api/auth`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'token_issue',
+          adminToken: state.currentUser.token || '',
+          issuedBy: state.currentUser.username,
+          username: userObj.username,
+          role: userObj.role,
+          ttlHours: 24
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.qrToken) {
+        qrToken = data.qrToken;
+      }
+    } catch (e) {
+      console.warn('Vercel token_issue fallback:', e);
+    }
+
+    if (!qrToken) {
+      const compactPayload = JSON.stringify({
+        u: userObj.username,
+        r: userObj.role,
+        k: computeQrSig(userObj.username, userObj.role)
+      });
+      qrToken = 'CYBER_QR:' + btoa(compactPayload);
+      toast('Vercel unreachable — generated offline fallback QR token', 'warning');
+    } else {
+      toast(`Centralized Vercel Access Token issued for ${userObj.username} (24h)!`, 'success');
+    }
 
     const box = document.getElementById('adminQrOutputBox');
     const canvas = document.getElementById('adminQrCanvas');
@@ -7656,7 +7773,6 @@ const App = (() => {
     if (box) box.style.display = 'flex';
     if (outInput) outInput.value = qrToken;
     if (canvas) drawQrToCanvas(canvas, qrToken);
-    toast(`Generated Direct Access QR Code for ${userObj.username}!`, 'success');
   }
 
   function copyAccountQrToken() {
@@ -7985,7 +8101,10 @@ const App = (() => {
     const btnGranted = document.getElementById('btnGrantedTimeUse');
     const txtGranted = document.getElementById('grantedTimeBtnText');
 
-    // Left Split Button: Use Power Bank / Main Cycle Start-Stop
+    const is7hDay = (state.system.sevenHourWindowOpen !== undefined) ? state.system.sevenHourWindowOpen : isSevenHourWindowDay();
+    const has7hLeft = sundayOnlySec > 60;
+
+    // Left Split Button: Use Power Bank / Main Cycle Start-Stop (7h only on Sat/Sun/Mon)
     if (btnTrigger) {
       btnTrigger.style.display = 'inline-flex';
       if (role === 'guest_analytics') {
@@ -7996,14 +8115,18 @@ const App = (() => {
         btnTrigger.disabled = false;
         btnTrigger.className = 'glass-button btn-danger';
         if (trgText) trgText.textContent = '🛑 TURN OFF';
+      } else if (!is7hDay && (r.id || 1) === 1) {
+        btnTrigger.disabled = (role !== 'admin' && extraOnlySec <= 0);
+        btnTrigger.className = 'glass-button btn-cooldown-info';
+        if (trgText) trgText.textContent = '⏳ Tue–Fri: Extra Time Only';
+      } else if (!has7hLeft && (r.id || 1) === 1) {
+        btnTrigger.disabled = (role !== 'admin');
+        btnTrigger.className = 'glass-button btn-cooldown-info';
+        if (trgText) trgText.textContent = '🔋 7h Used (0m left)';
       } else if (isLockout && sundayOnlySec > 60) {
         btnTrigger.disabled = false;
         btnTrigger.className = 'glass-button btn-green-start';
         if (trgText) trgText.textContent = `🔋 Use Power Bank (${formatDuration(sundayOnlySec)})`;
-      } else if (isLockout) {
-        btnTrigger.disabled = false;
-        btnTrigger.className = 'glass-button btn-cooldown-info';
-        if (trgText) trgText.textContent = '🔋 Power Bank (0m)';
       } else {
         btnTrigger.disabled = false;
         btnTrigger.className = 'glass-button btn-green-start';
@@ -8228,17 +8351,20 @@ const App = (() => {
       const runSec = rec ? parseInt(rec.s || 0, 10) : 0;
       const cycCnt = rec ? parseInt(rec.c || 0, 10) : 0;
       const overSec = rec ? parseInt(rec.o || 0, 10) : 0;
+      const extraSec = rec ? parseInt(rec.e || 0, 10) : 0;
       const hrs = (runSec / 3600.0).toFixed(1);
+      const exHrs = (extraSec / 3600.0).toFixed(1);
       const auth = rec ? (rec.la || (rec.a ? rec.a.split(',')[0] : '')) : '';
       const cls = [
         'cal-cell',
         ymd === todayYmd ? 'is-today' : '',
         ymd === state.selectedCalDate ? 'is-selected' : '',
-        overSec > 0 ? 'is-over-usage' : (runSec > 0 || cycCnt > 0 ? 'has-usage' : '')
+        (overSec > 0 || extraSec > 0) ? 'is-over-usage' : (runSec > 0 || cycCnt > 0 ? 'has-usage' : '')
       ].filter(Boolean).join(' ');
       html += `<div class="${cls}" onclick="App.selectCalendarDay('${ymd}')">
         <div class="cal-top-row"><span class="cal-day-num">${d}</span>${cycCnt > 0 ? `<span class="cal-cyc">${cycCnt}c</span>` : ''}</div>
         ${(runSec > 0 || cycCnt > 0) ? `<span class="cal-hrs">${hrs}h</span>` : ''}
+        ${extraSec > 0 ? `<span class="cal-hrs" style="color:#fbbf24;">+${exHrs}h EX</span>` : ''}
         ${auth ? `<span class="cal-auth">${escapeHtml(auth)}</span>` : ''}
       </div>`;
     }
@@ -8251,11 +8377,12 @@ const App = (() => {
       } else {
         const s = parseInt(sel.s || 0, 10);
         const o = parseInt(sel.o || 0, 10);
+        const ex = parseInt(sel.e || 0, 10);
         const h = Math.floor(s / 3600);
         const m = Math.floor((s % 3600) / 60);
         detailEl.innerHTML = `
           <strong>📅 ${escapeHtml(sel.d)}</strong> • <strong>Runtime:</strong> ${h}h ${m}m (${(s / 3600).toFixed(2)} hrs) • <strong>Cycles:</strong> ${sel.c || 0}<br>
-          <strong>Over-Usage:</strong> ${o > 0 ? `<span style="color:#fca5a5;">+${(o / 3600).toFixed(2)} hrs RED</span>` : '0.00 hrs (Within 7h Quota)'}<br>
+          <strong>Extra Time:</strong> ${ex > 0 ? `<span style="color:#fbbf24;">+${(ex / 3600).toFixed(2)} hrs EXTRA</span>` : '0.00 hrs'} • <strong>Over-Usage:</strong> ${o > 0 ? `<span style="color:#fca5a5;">+${(o / 3600).toFixed(2)} hrs RED</span>` : '0.00 hrs'}<br>
           <strong>Authors Accessed / Triggered:</strong> ${escapeHtml(sel.a || sel.la || 'System')}
         `;
       }
@@ -8401,9 +8528,220 @@ const App = (() => {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // 1KL Water Tank, D3 Motion Light & ESP32-CAM Live Recording Controls
+  // ---------------------------------------------------------------------------
+  let _camRecorder = null;
+  let _camRecChunks = [];
+  let _camRecRaf = 0;
+
+  function updatePeripheralsUI() {
+    const wt = state.waterTank || {};
+    const pct = Math.max(0, Math.min(100, parseFloat(wt.percent !== undefined ? wt.percent : 50)));
+    const cap = parseFloat(wt.capacityLiters || 1000);
+    const liters = Math.round(wt.liters !== undefined ? wt.liters : (cap * pct / 100));
+    const mode = wt.mode || 'wired';
+    const motorOn = wt.motorOn === true;
+
+    const badge = document.getElementById('waterTankStatusBadge');
+    const lbl = document.getElementById('waterTankModeLabel');
+    const lBadge = document.getElementById('waterTankLitersBadge');
+    const bar = document.getElementById('waterTankFillBar');
+    const sub = document.getElementById('waterSlaveStatusText');
+    const btnWired = document.getElementById('btnWaterModeWired');
+    const btnWireless = document.getElementById('btnWaterModeWireless');
+    const btnMotor = document.getElementById('btnWaterMotorGear');
+    const chkAuto = document.getElementById('checkWaterAutoPump');
+
+    if (badge) badge.textContent = wt.status || 'NORMAL';
+    if (lbl) lbl.textContent = mode === 'wireless' ? '📡 Wireless Slave ESP' : '🔌 Wired Ultrasonic (D6/D7)';
+    if (lBadge) lBadge.textContent = `${liters} / ${Math.round(cap)} L (${Math.round(pct)}%)`;
+    if (bar) bar.style.width = `${pct}%`;
+    if (sub) {
+      const slaveTxt = mode === 'wireless'
+        ? (wt.slaveOnline ? `Slave ESP Online (${wt.slaveRssi || -65} dBm)` : 'Waiting for Wireless Slave ESP...')
+        : 'Wired HC-SR04 (D6/D7)';
+      sub.textContent = `Mode: ${slaveTxt} • Motor (Relay 3 / D5): ${motorOn ? 'ON' : 'OFF'}`;
+    }
+    if (btnWired) btnWired.className = 'glass-button ' + (mode === 'wired' ? 'btn-primary' : 'btn-secondary');
+    if (btnWireless) btnWireless.className = 'glass-button ' + (mode === 'wireless' ? 'btn-primary' : 'btn-secondary');
+    if (btnMotor) {
+      btnMotor.className = 'glass-button ' + (motorOn ? 'btn-danger' : 'btn-green-start');
+      btnMotor.textContent = motorOn ? '⚙️ Water Motor: ON (Tap to OFF)' : '⚙️ Water Motor: OFF (Tap to ON)';
+    }
+    if (chkAuto && wt.autoPump !== undefined) chkAuto.checked = !!wt.autoPump;
+
+    // Motion & Gallery Light (D3 PIR -> Relay 2 / D4)
+    const ml = state.motionLight || {};
+    const mBadge = document.getElementById('motionStatusBadge');
+    const btnLight = document.getElementById('btnGalleryLightToggle');
+    const chkMot = document.getElementById('checkMotionAutoLight');
+    if (mBadge) {
+      mBadge.textContent = ml.motionDetected ? '🟠 MOTION' : 'CLEAR';
+      mBadge.className = 'state-badge ' + (ml.motionDetected ? 'badge-active' : 'badge-idle');
+    }
+    if (btnLight) {
+      const r2On = ml.relay2Active === true;
+      btnLight.className = 'glass-button ' + (r2On ? 'btn-warning' : 'btn-secondary');
+      btnLight.textContent = r2On ? '💡 Gallery Light: ON' : '💡 Gallery Light: OFF';
+    }
+    if (chkMot && ml.autoLight !== undefined) chkMot.checked = !!ml.autoLight;
+
+    // Camera Power (Relay 4 / D0)
+    const cam = state.camera || {};
+    const btnCamPwr = document.getElementById('btnCameraPower');
+    if (btnCamPwr) {
+      const pOn = cam.powerOn === true;
+      btnCamPwr.className = 'glass-button ' + (pOn ? 'btn-green-start' : 'btn-secondary');
+      btnCamPwr.textContent = pOn ? '⚡ Cam Power (D0): ON' : '⚡ Cam Power (D0): OFF';
+    }
+  }
+
+  async function sendPeripheralCmd(localAction, cloudAction, payload) {
+    if (state.connectionMode === 'cloud') {
+      await sendFirebaseCommand(cloudAction, { ...payload, requestedBy: state.currentUser?.username || 'ADMIN' });
+    } else {
+      await sendLocalEspCommand(localAction, { ...payload, requestedBy: state.currentUser?.username || 'ADMIN' });
+    }
+  }
+
+  async function setWaterMode(mode) {
+    state.waterTank = { ...(state.waterTank || {}), mode };
+    updatePeripheralsUI();
+    await sendPeripheralCmd('water_config', 'WATER_CONFIG', { mode });
+    toast(`Water Tank set to ${mode === 'wireless' ? 'Wireless Slave ESP' : 'Wired Ultrasonic (D6/D7)'}`, 'success');
+  }
+
+  async function toggleWaterMotor() {
+    const nextOn = !(state.waterTank && state.waterTank.motorOn);
+    state.waterTank = { ...(state.waterTank || {}), motorOn: nextOn };
+    updatePeripheralsUI();
+    await sendPeripheralCmd('water_motor', 'WATER_MOTOR', { on: nextOn });
+    toast(`Water Supply Motor (Relay 3 / D5) ${nextOn ? 'ON' : 'OFF'}`, nextOn ? 'success' : 'info');
+  }
+
+  async function saveWaterConfig() {
+    const heightCm = parseFloat(document.getElementById('inputWaterHeightCm')?.value || 120) || 120;
+    const autoPump = !!document.getElementById('checkWaterAutoPump')?.checked;
+    const mode = (state.waterTank && state.waterTank.mode) || 'wired';
+    await sendPeripheralCmd('water_config', 'WATER_CONFIG', { mode, tankHeightCm: heightCm, capacityLiters: 1000, autoPump });
+    toast('1KL Water Tank settings saved!', 'success');
+  }
+
+  async function toggleGalleryLight() {
+    const nextOn = !(state.motionLight && state.motionLight.relay2Active);
+    state.motionLight = { ...(state.motionLight || {}), relay2Active: nextOn };
+    updatePeripheralsUI();
+    await sendPeripheralCmd('toggle', 'TOGGLE', { relayId: 2 });
+    toast(`Gallery Outside Light (Relay 2 / D4) ${nextOn ? 'ON' : 'OFF'}`, 'info');
+  }
+
+  async function saveMotionConfig() {
+    const autoLight = !!document.getElementById('checkMotionAutoLight')?.checked;
+    const holdSec = parseInt(document.getElementById('inputMotionHoldSec')?.value || 120, 10) || 120;
+    await sendPeripheralCmd('motion_config', 'MOTION_CONFIG', { autoLight, holdSec });
+    toast(`D3 Motion Sensor Auto-Light ${autoLight ? 'ON' : 'OFF'} (${holdSec}s hold)`, 'success');
+  }
+
+  async function toggleCameraPower() {
+    const nextOn = !(state.camera && state.camera.powerOn);
+    state.camera = { ...(state.camera || {}), powerOn: nextOn };
+    updatePeripheralsUI();
+    await sendPeripheralCmd('camera_power', 'CAMERA_POWER', { on: nextOn });
+    toast(`ESP Camera Power (Relay 4 / D0) ${nextOn ? 'ON' : 'OFF'}`, 'info');
+  }
+
+  function toggleCameraStream() {
+    const img = document.getElementById('cameraStreamImg');
+    const ph = document.getElementById('cameraPlaceholder');
+    const btn = document.getElementById('btnCameraStreamToggle');
+    const url = (document.getElementById('inputCameraStreamUrl')?.value || '').trim();
+    if (!img || !url) return;
+    if (img.style.display === 'none') {
+      img.src = url;
+      img.style.display = 'block';
+      if (ph) ph.style.display = 'none';
+      if (btn) btn.textContent = '⏹ Stop Stream';
+      toast('Connecting to ESP32-CAM live stream...', 'info');
+    } else {
+      img.src = '';
+      img.style.display = 'none';
+      if (ph) ph.style.display = 'block';
+      if (btn) btn.textContent = '▶ Connect Stream';
+    }
+  }
+
+  function captureCameraSnapshot() {
+    const img = document.getElementById('cameraStreamImg');
+    const canvas = document.getElementById('cameraRecordCanvas');
+    if (!img || img.style.display === 'none' || !img.naturalWidth) {
+      toast('Connect ESP Camera stream first!', 'warning');
+      return;
+    }
+    canvas.width = img.naturalWidth || 640;
+    canvas.height = img.naturalHeight || 480;
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const a = document.createElement('a');
+    a.download = `CyberRelay-Cam-${Date.now()}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    toast('Camera snapshot saved!', 'success');
+  }
+
+  function toggleCameraRecording() {
+    const img = document.getElementById('cameraStreamImg');
+    const canvas = document.getElementById('cameraRecordCanvas');
+    const btn = document.getElementById('btnCameraRecord');
+    const badge = document.getElementById('cameraRecBadge');
+    if (_camRecorder && _camRecorder.state === 'recording') {
+      _camRecorder.stop();
+      cancelAnimationFrame(_camRecRaf);
+      if (btn) btn.textContent = '⏺ Start Recording';
+      if (badge) { badge.textContent = 'STANDBY'; badge.className = 'state-badge badge-idle'; }
+      return;
+    }
+    if (!img || img.style.display === 'none' || !canvas.captureStream) {
+      toast('Connect live stream first to record video!', 'warning');
+      return;
+    }
+    canvas.width = img.naturalWidth || 640;
+    canvas.height = img.naturalHeight || 480;
+    const ctx = canvas.getContext('2d');
+    const drawFrame = () => {
+      if (img.naturalWidth) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      _camRecRaf = requestAnimationFrame(drawFrame);
+    };
+    drawFrame();
+    _camRecChunks = [];
+    const stream = canvas.captureStream(15);
+    _camRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    _camRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) _camRecChunks.push(e.data); };
+    _camRecorder.onstop = () => {
+      const blob = new Blob(_camRecChunks, { type: 'video/webm' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `CyberRelay-LiveRec-${Date.now()}.webm`;
+      a.click();
+      toast('Live recording saved (.webm)!', 'success');
+    };
+    _camRecorder.start();
+    if (btn) btn.textContent = '⏹ Stop & Save Video';
+    if (badge) { badge.textContent = '● REC'; badge.className = 'state-badge badge-lockout'; }
+    toast('Live recording started!', 'success');
+  }
+
   // Public Interface
   return {
     init,
+    setWaterMode,
+    toggleWaterMotor,
+    saveWaterConfig,
+    toggleGalleryLight,
+    saveMotionConfig,
+    toggleCameraPower,
+    toggleCameraStream,
+    captureCameraSnapshot,
+    toggleCameraRecording,
     setConnectionMode,
     switchView,
     openSidebar,

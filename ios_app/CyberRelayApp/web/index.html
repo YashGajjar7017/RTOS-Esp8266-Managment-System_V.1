@@ -1006,6 +1006,96 @@
             </div>
           </div>
 
+          <!-- 1KL (1000L) WATER TANK & DIRECT MOTOR GEAR CARD -->
+          <div id="waterTankCard" class="grid-card glass-card" style="margin-top: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">1KL (1000L) WATER TANK // RELAY 3 (D5) + ULTRASONIC</span>
+                <h2>💧 Water Tank &amp; Motor Control</h2>
+              </div>
+              <span class="state-badge badge-idle" id="waterTankStatusBadge">NORMAL</span>
+            </div>
+            <div class="weekly-quota-box" style="margin-top:6px;">
+              <div class="weekly-quota-head">
+                <span id="waterTankModeLabel">🔌 Wired Ultrasonic (D6/D7)</span>
+                <strong id="waterTankLitersBadge" class="quota-badge">500 / 1000 L (50%)</strong>
+              </div>
+              <div class="weekly-quota-track">
+                <div id="waterTankFillBar" class="weekly-quota-fill" style="width: 50%; background: linear-gradient(90deg,#0284c7,#38bdf8);"></div>
+              </div>
+              <div id="waterSlaveStatusText" class="weekly-quota-sub" style="margin-top:6px;">
+                Mode: Wired Ultrasonic (D6 TRIG / D7 ECHO) • Motor (Relay 3 / D5): OFF
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+              <button type="button" id="btnWaterModeWired" class="glass-button btn-primary" onclick="App.setWaterMode('wired')">🔌 Wired (D6/D7)</button>
+              <button type="button" id="btnWaterModeWireless" class="glass-button btn-secondary" onclick="App.setWaterMode('wireless')">📡 Wireless ESP</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin-top:10px;">
+              <button type="button" id="btnWaterMotorGear" class="glass-button btn-green-start" onclick="App.toggleWaterMotor()">⚙️ Water Motor: OFF (Tap to ON)</button>
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="checkWaterAutoPump" onchange="App.saveWaterConfig()"> Auto-Pump
+              </label>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputWaterHeightCm" placeholder="Tank Depth cm (120)" min="20" max="500" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveWaterConfig()">Save 1KL Config</button>
+            </div>
+          </div>
+
+          <!-- GALLERY OUTSIDE LIGHT & D3 MOTION SENSOR CARD -->
+          <div id="motionLightCard" class="grid-card glass-card" style="margin-top: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">GALLERY OUTSIDE LIGHT // D3 (GPIO0) PIR -> RELAY 2 (D4)</span>
+                <h2>🚶 Motion Sensor &amp; Vehicle Light</h2>
+              </div>
+              <span class="state-badge badge-idle" id="motionStatusBadge">CLEAR</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <button type="button" id="btnGalleryLightToggle" class="glass-button btn-secondary" onclick="App.toggleGalleryLight()">💡 Gallery Light: OFF</button>
+              <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                  <input type="checkbox" id="checkMotionAutoLight" checked onchange="App.saveMotionConfig()"> D3 Auto-Light
+                </label>
+              </div>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="number" id="inputMotionHoldSec" placeholder="Hold Sec (120)" min="10" max="3600" value="120">
+              <button type="button" class="glass-button btn-secondary" onclick="App.saveMotionConfig()">Save Motion Hold</button>
+            </div>
+          </div>
+
+          <!-- ESP32-CAM LIVE RECORDING & COMPACT PCB PINOUT CARD -->
+          <div id="cameraLiveCard" class="grid-card glass-card" style="margin-top: 18px;">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="eyebrow">LIVE CAMERA &amp; RECORDING // RELAY 4 (D0/GPIO16)</span>
+                <h2>📹 ESP Camera Live Stream</h2>
+              </div>
+              <span class="state-badge badge-idle" id="cameraRecBadge">STANDBY</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+              <button type="button" id="btnCameraPower" class="glass-button btn-secondary" onclick="App.toggleCameraPower()">⚡ Cam Power (D0): OFF</button>
+              <button type="button" id="btnCameraStreamToggle" class="glass-button btn-primary" onclick="App.toggleCameraStream()">▶ Connect Stream</button>
+            </div>
+            <div class="extend-custom-row" style="margin-top:10px;">
+              <input type="text" id="inputCameraStreamUrl" placeholder="http://192.168.4.50:81/stream" value="http://192.168.4.50:81/stream">
+              <button type="button" class="glass-button btn-secondary" onclick="App.captureCameraSnapshot()">📸 Snap</button>
+            </div>
+            <div style="margin-top:10px; border-radius:12px; overflow:hidden; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); text-align:center;">
+              <img id="cameraStreamImg" alt="ESP Camera Stream" style="width:100%; max-height:220px; object-fit:contain; display:none;" crossorigin="anonymous">
+              <canvas id="cameraRecordCanvas" style="display:none;"></canvas>
+              <div id="cameraPlaceholder" style="padding:20px; font-size:0.78rem; color:var(--text-muted);">
+                Tap <strong>Connect Stream</strong> to view live ESP32-CAM feed &amp; record video locally.
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+              <button type="button" id="btnCameraRecord" class="glass-button btn-danger" onclick="App.toggleCameraRecording()">⏺ Start Recording</button>
+              <span id="cameraPinMapSummary" style="font-size:0.7rem; color:var(--text-muted); display:flex; align-items:center;">PCB Pins: D0 Cam • D1 Ola • D2 Touch • D3 PIR • D4 Light • D5 Motor • D6/D7 Tank • D8 Buzz</span>
+            </div>
+          </div>
+
           <!-- OLA EV 4.0 kWh BATTERY & WEEKLY ENERGY CALCULATOR CARD (Req 9) -->
           <div id="olaEnergyCard" class="grid-card glass-card ola-energy-card" style="margin-top: 18px;">
             <div class="card-header">
@@ -1450,11 +1540,13 @@
               </div>
               <span class="state-badge badge-active" id="adminOtaPortBadge">PORT 500 ENABLED</span>
             </div>
-            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:stretch; margin-top:10px;">
               <button type="button" id="btnAdminEnableOta500" class="glass-button btn-green-start"
-                onclick="App.setOtaPort500(true)">✅ Enable Port 500 (OTA ON)</button>
+                style="width:100%; min-width:0; padding:10px 8px; font-size:0.8rem;"
+                onclick="App.setOtaPort500(true)">✅ OTA ON (500)</button>
               <button type="button" id="btnAdminDisableOta500" class="glass-button btn-danger"
-                onclick="App.setOtaPort500(false)">🛑 Disable Port 500 (OTA OFF)</button>
+                style="width:100%; min-width:0; padding:10px 8px; font-size:0.8rem;"
+                onclick="App.setOtaPort500(false)">🛑 OTA OFF (500)</button>
             </div>
             <div class="ota-file-row" style="margin-top: 12px;">
               <button type="button" id="btnAdminChooseOtaFile" class="ota-file-trigger"
@@ -1825,13 +1917,11 @@
 
             <div class="config-controls" style="margin-top: 10px;">
               <div id="settingsOtaAdminToggle"
-                style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                style="display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:stretch; margin-bottom:10px;">
                 <button type="button" id="btnSettingsEnableOta500" class="glass-button btn-green-start"
-                  style="font-size:0.78rem; padding:6px 12px;" onclick="App.setOtaPort500(true)">🔓 Enable Port
-                  500</button>
+                  style="width:100%; min-width:0; font-size:0.78rem; padding:8px 6px;" onclick="App.setOtaPort500(true)">🔓 OTA ON (500)</button>
                 <button type="button" id="btnSettingsDisableOta500" class="glass-button btn-danger"
-                  style="font-size:0.78rem; padding:6px 12px;" onclick="App.setOtaPort500(false)">🔒 Disable Port
-                  500</button>
+                  style="width:100%; min-width:0; font-size:0.78rem; padding:8px 6px;" onclick="App.setOtaPort500(false)">🔒 OTA OFF (500)</button>
               </div>
               <div class="ota-file-row">
                 <input type="file" id="otaBinFile" accept=".bin,application/octet-stream,*/*"

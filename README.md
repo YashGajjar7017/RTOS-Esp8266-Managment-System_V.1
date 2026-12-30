@@ -130,18 +130,30 @@ You do **not** need to recompile the APK to change Firebase credentials:
              └────────────────────────────────────────────────── +3.3V VCC to TTP223 Touch
 ```
 
-### Pin Mapping Table:
+### Pin Mapping Table (All NodeMCU Pins Utilized — Compact 4-Channel PCB):
 
-| Component | Component Pin | ESP8266 NodeMCU Pin | ESP-01 / ESP-12E Pin | Description |
+| Component | Component Pin | ESP8266 NodeMCU Pin | GPIO | Description |
 |---|---|---|---|---|
-| **5V Relay Module** | `VCC` | `VIN` or `5V` | `5V` External Power | Powered by 5V supply |
-| **5V Relay Module** | `GND` | `GND` | `GND` | Common ground |
-| **5V Relay Module** | `IN` | `D1` | `GPIO5` | Active-Low Relay Control Signal |
-| **TTP223 Capacitive Touch** | `VCC` | `3V3` | `3.3V` | 3.3V regulated power |
-| **TTP223 Capacitive Touch** | `GND` | `GND` | `GND` | Common ground |
-| **TTP223 Capacitive Touch** | `SIG` / `OUT` | `D2` | `GPIO4` | Active-High Touch Trigger Interrupt |
-| **Piezo Buzzer / Siren** | `+` (Signal) | `D8` | `GPIO15` | Drone startup chime & 30s lockout tamper siren |
-| **Piezo Buzzer / Siren** | `-` (GND) | `GND` | `GND` | Common ground |
+| **Relay 1 (Ola EV Charger)** | `IN1` | `D1` | `GPIO5` | Active-Low Ola EV 4kWh Charger (7h Sat–Mon / Extra Time Tue–Fri) |
+| **TTP223 Capacitive Touch** | `SIG` | `D2` | `GPIO4` | Active-High Touch Trigger & Tamper Lockout Interrupt |
+| **PIR Motion Sensor** | `OUT` | `D3` | `GPIO0` | Motion near vehicle automatically turns ON Relay 2 (Gallery Light) |
+| **Relay 2 (Gallery Light)** | `IN2` | `D4` | `GPIO2` | Outside / Gallery Light near vehicle (D3 Motion + Manual toggle) |
+| **Relay 3 (Water Motor)** | `IN3` | `D5` | `GPIO14` | Direct Water Supply Motor Gear Toggle + 1KL Tank Auto-Pump |
+| **1KL Tank Ultrasonic TRIG** | `TRIG` | `D6` | `GPIO12` | Wired HC-SR04 / JSN-SR04T Trigger (1000L Tank) |
+| **1KL Tank Ultrasonic ECHO** | `ECHO` | `D7` | `GPIO13` | Wired HC-SR04 / JSN-SR04T Echo (1000L Tank) |
+| **Piezo Buzzer / Siren** | `+` (SIG) | `D8` | `GPIO15` | Drone startup chime, OTA beeps & lockout tamper siren |
+| **Relay 4 (ESP Camera)** | `IN4` | `D0` | `GPIO16` | ESP32-CAM Live Stream & Recording Power Control |
+| **Current / Voltage Sense** | `OUT` | `A0` | `ADC0` | ACS712-20A / Mains Voltage Telemetry |
+
+### 💧 1KL (1000L) Water Tank — Dual Mode (Wired & Wireless Slave ESP)
+- **Option A — Wired Ultrasonic (`D6`/`D7`)**: Connect an HC-SR04 or waterproof JSN-SR04T directly to `D6` (TRIG) and `D7` (ECHO) on the Main ESP8266.
+- **Option B — Wireless Slave ESP (`arduino_sketch/esp8266_water_slave/esp8266_water_slave.ino`)**: Flash a second ESP8266 at the 1KL tank. It reads the ultrasonic level, pushes live tank telemetry to Main ESP (`/api/water/slave`), receives Relay 3 motor commands, and Main ESP syncs all water tank & motor status to the Cloud (MQTT / Firebase / Vercel).
+- **Direct Water Motor Gear (Relay 3 / `D5`)**: Toggle the water supply motor directly from the app or enable Auto-Pump low/high thresholds.
+
+### 📅 Sat/Sun/Mon 7h Timer vs Tue–Fri Extra Time & Centralized Vercel Tokens
+- **Weekly 7h Budget Rule**: Turning ON the Ola EV charger on **Saturday, Sunday, or Monday** counts against the **7.0h weekly timer** (resetting Saturday 00:00). Once 7h is used (e.g., Saturday night), the 7h button locks out so it never stays green on Tuesday. On **Tuesday–Friday**, any usage is counted strictly as **Extra Time** (and logged directly in the **Runtime & Extra Time Calendar**).
+- **Centralized Vercel Access Tokens (`/api/auth`)**: User access tokens & QR passes (`CYBER_VT:...`) are issued and verified centrally by the Vercel server (`token_issue` / `token_verify` / `token_revoke`) rather than locally on the ESP, enabling multi-user centralized access control.
+- **Compact PCB & Enclosure**: Designed for a compact 4-channel PCB relay module footprint with horizontal OTA ON/OFF controls (`Port 500`) in the app and live ESP32-CAM MJPEG viewing & browser `.webm` recording.
 
 > [!CAUTION]
 > **Mains Voltage Safety:** When wiring the relay terminals (COM, NO, NC) to high-voltage AC loads (110V–240V AC), ensure the device is completely disconnected from mains power before touching wires. Use a properly rated enclosure.

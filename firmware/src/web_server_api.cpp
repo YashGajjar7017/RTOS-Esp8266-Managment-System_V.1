@@ -275,6 +275,51 @@ void WebServerAPI::setupRoutes() {
     sendJsonResponse(200, out);
   });
   _server.on("/api/control", HTTP_POST, std::bind(&WebServerAPI::handlePostControl, this));
+  _server.on("/api/water/slave", HTTP_OPTIONS, sendCORS);
+  _server.on("/api/water/slave", HTTP_POST, [this]() {
+    DynamicJsonDocument doc(256);
+    DeserializationError err = deserializeJson(doc, _server.arg("plain"));
+    if (err) {
+      sendErrorP(400, F("Invalid slave JSON"));
+      return;
+    }
+    float dist = doc["distanceCm"] | 60.0f;
+    float pct = doc["percent"] | -1.0f;
+    float liters = doc["liters"] | -1.0f;
+    int rssi = doc["rssi"] | -65;
+    stateManager.updateWaterFromSlave(dist, pct, liters, rssi);
+    StaticJsonDocument<192> resp;
+    resp["ok"] = true;
+    resp["motorOn"] = stateManager.isWaterMotorOn();
+    resp["mode"] = (stateManager.getWaterMode() == 1) ? "wireless" : "wired";
+    resp["tankHeightCm"] = stateManager.getWaterTankHeightCm();
+    resp["capacityLiters"] = stateManager.getWaterTankCapacityL();
+    resp["autoPump"] = stateManager.isWaterAutoPump();
+    String out;
+    serializeJson(resp, out);
+    sendJsonResponse(200, out);
+  });
+  _server.on("/api/water/config", HTTP_OPTIONS, sendCORS);
+  _server.on("/api/water/config", HTTP_POST, [this]() {
+    DynamicJsonDocument doc(256);
+    DeserializationError err = deserializeJson(doc, _server.arg("plain"));
+    if (err) {
+      sendErrorP(400, F("Invalid water config JSON"));
+      return;
+    }
+    const char* modeStr = doc["mode"] | "wired";
+    uint8_t mode = (strcmp(modeStr, "wireless") == 0) ? 1 : 0;
+    float h = doc["tankHeightCm"] | stateManager.getWaterTankHeightCm();
+    float cap = doc["capacityLiters"] | stateManager.getWaterTankCapacityL();
+    bool autoPump = doc["autoPump"] | stateManager.isWaterAutoPump();
+    uint8_t lowP = doc["lowPct"] | stateManager.getWaterLowPct();
+    uint8_t highP = doc["highPct"] | stateManager.getWaterHighPct();
+    stateManager.setWaterConfig(mode, h, cap, autoPump, lowP, highP);
+    if (doc.containsKey("motorOn")) {
+      stateManager.setWaterMotor(doc["motorOn"] | false, "WATER_CFG");
+    }
+    sendJsonP(200, PSTR("{\"success\":true,\"message\":\"1KL Water Tank config updated\"}"));
+  });
   _server.on("/api/relay/add", HTTP_POST, std::bind(&WebServerAPI::handleAddRelay, this));
   _server.on("/api/relay/update", HTTP_POST, std::bind(&WebServerAPI::handleUpdateRelay, this));
   _server.on("/api/relay/delete", HTTP_POST, std::bind(&WebServerAPI::handleDeleteRelay, this));
@@ -707,6 +752,33 @@ void WebServerAPI::handlePostControl() {
   else if (strcmp_P(action, PSTR("toggle")) == 0) {
     stateManager.toggleRelay(relayId, requestedBy);
     sendJsonP(200, PSTR("{\"success\":true,\"message\":\"Relay state toggled\"}"));
+  }
+  else if (strcmp_P(action, PSTR("water_motor")) == 0) {
+    bool on = doc["on"] | !stateManager.isWaterMotorOn();
+    stateManager.setWaterMotor(on, requestedBy);
+    sendJsonP(200, on ? PSTR("{\"success\":true,\"message\":\"Water Motor ON\"}") : PSTR("{\"success\":true,\"message\":\"Water Motor OFF\"}"));
+  }
+  else if (strcmp_P(action, PSTR("water_config")) == 0) {
+    const char* modeStr = doc["mode"] | "wired";
+    uint8_t mode = (strcmp(modeStr, "wireless") == 0) ? 1 : 0;
+    float h = doc["tankHeightCm"] | stateManager.getWaterTankHeightCm();
+    float cap = doc["capacityLiters"] | stateManager.getWaterTankCapacityL();
+    bool autoPump = doc["autoPump"] | stateManager.isWaterAutoPump();
+    uint8_t lowP = doc["lowPct"] | stateManager.getWaterLowPct();
+    uint8_t highP = doc["highPct"] | stateManager.getWaterHighPct();
+    stateManager.setWaterConfig(mode, h, cap, autoPump, lowP, highP);
+    sendJsonP(200, PSTR("{\"success\":true,\"message\":\"1KL Water Tank mode saved\"}"));
+  }
+  else if (strcmp_P(action, PSTR("motion_config")) == 0) {
+    bool autoLight = doc["autoLight"] | stateManager.isMotionAutoLight();
+    uint16_t holdSec = doc["holdSec"] | stateManager.getMotionHoldSec();
+    stateManager.setMotionConfig(autoLight, holdSec);
+    sendJsonP(200, PSTR("{\"success\":true,\"message\":\"D3 Motion Sensor config saved\"}"));
+  }
+  else if (strcmp_P(action, PSTR("camera_power")) == 0) {
+    bool on = doc["on"] | !stateManager.isCameraPowerOn();
+    stateManager.setCameraPower(on, requestedBy);
+    sendJsonP(200, on ? PSTR("{\"success\":true,\"message\":\"ESP Camera Power ON\"}") : PSTR("{\"success\":true,\"message\":\"ESP Camera Power OFF\"}"));
   }
   else if (strcmp_P(action, PSTR("extend")) == 0) {
     // Admin can extend active running relay timer

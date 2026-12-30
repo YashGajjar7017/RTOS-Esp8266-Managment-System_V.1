@@ -808,6 +808,7 @@ bool StorageDB::loadCalendar() {
     e.runSeconds = obj["s"] | 0;
     e.cycles = obj["c"] | 0;
     e.overSec = obj["o"] | 0;
+    e.extraSec = obj["e"] | 0;
     strncpy(e.lastAuthor, obj["la"] | "System", sizeof(e.lastAuthor) - 1);
     e.lastAuthor[sizeof(e.lastAuthor) - 1] = '\0';
     strncpy(e.authors, obj["a"] | "System", sizeof(e.authors) - 1);
@@ -827,6 +828,7 @@ bool StorageDB::saveCalendar() {
     obj["s"] = _calendarDays[i].runSeconds;
     obj["c"] = _calendarDays[i].cycles;
     obj["o"] = _calendarDays[i].overSec;
+    obj["e"] = _calendarDays[i].extraSec;
     obj["la"] = _calendarDays[i].lastAuthor;
     obj["a"] = _calendarDays[i].authors;
   }
@@ -837,7 +839,7 @@ bool StorageDB::saveCalendar() {
   return true;
 }
 
-void StorageDB::recordDailyAccess(const char* dateYmd, const char* author, bool isTrigger, uint32_t addRunSec, bool isOverUsage) {
+void StorageDB::recordDailyAccess(const char* dateYmd, const char* author, bool isTrigger, uint32_t addRunSec, bool isOverUsage, uint32_t addExtraSec) {
   if (!dateYmd || strlen(dateYmd) < 8 || dateYmd[0] != '2') return;
   int found = -1;
   for (int i = 0; i < _calendarCount; i++) {
@@ -861,6 +863,9 @@ void StorageDB::recordDailyAccess(const char* dateYmd, const char* author, bool 
   if (addRunSec > 0) {
     e.runSeconds += addRunSec;
     if (isOverUsage) e.overSec += addRunSec;
+  }
+  if (addExtraSec > 0) {
+    e.extraSec += addExtraSec;
   }
   if (isTrigger) {
     e.cycles++;
@@ -893,6 +898,7 @@ String StorageDB::getCalendarJson() {
     obj["s"] = _calendarDays[i].runSeconds;
     obj["c"] = _calendarDays[i].cycles;
     obj["o"] = _calendarDays[i].overSec;
+    obj["e"] = _calendarDays[i].extraSec;
     obj["la"] = _calendarDays[i].lastAuthor;
     obj["a"] = _calendarDays[i].authors;
   }

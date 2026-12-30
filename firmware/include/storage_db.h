@@ -63,6 +63,7 @@ struct DailyCalendarEntry {
   uint32_t runSeconds; // Total energized seconds on this date
   uint16_t cycles;     // Relay cycles started on this date
   uint32_t overSec;    // Over-usage seconds logged beyond 7h weekly quota
+  uint32_t extraSec;   // Extra time granted/used seconds on this date
   char lastAuthor[20]; // Latest operator username
   char authors[48];    // Distinct comma-separated authors who accessed/triggered
 };
@@ -201,7 +202,7 @@ public:
   // Daily Activity Calendar Storage (Day, Hours Run, Over-Usage, Authors)
   bool loadCalendar();
   bool saveCalendar();
-  void recordDailyAccess(const char* dateYmd, const char* author, bool isTrigger, uint32_t addRunSec = 0, bool isOverUsage = false);
+  void recordDailyAccess(const char* dateYmd, const char* author, bool isTrigger, uint32_t addRunSec = 0, bool isOverUsage = false, uint32_t addExtraSec = 0);
   int getCalendarCount() const { return _calendarCount; }
   const DailyCalendarEntry* getCalendarEntry(int idx) const {
     if (idx >= 0 && idx < _calendarCount) return &_calendarDays[idx];

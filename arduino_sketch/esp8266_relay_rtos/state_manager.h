@@ -138,6 +138,41 @@ public:
   uint32_t getExtraTimeRemainingSec() const { return _extraTimeRemainingSec; }
   uint32_t getExtraTimeTotalSec() const { return _extraTimeTotalSec; }
 
+  // Sat/Sun/Mon 7h Weekly Timer vs Tue-Fri Extra Time Window
+  bool isSevenHourWindowDay(int wday) const { return (wday == 6 || wday == 0 || wday == 1); }
+  bool is7hAvailableToday() const;
+
+  // D3 PIR Motion Sensor -> Relay 2 (Gallery Outside Light near vehicle)
+  void handleMotionSensor();
+  void setMotionConfig(bool autoLight, uint16_t holdSec);
+  bool isMotionDetected() const { return _motionDetected; }
+  bool isMotionAutoLight() const { return _motionAutoLight; }
+  uint16_t getMotionHoldSec() const { return _motionHoldSec; }
+  uint16_t getMotionHoldRemainingSec() const { return _motionHoldRemSec; }
+
+  // 1KL (1000L) Water Tank (Mode 0 = Wired D6/D7 Ultrasonic, Mode 1 = Wireless Slave ESP)
+  void sampleWaterUltrasonic();
+  void updateWaterFromSlave(float distanceCm, float levelPct, float liters, int rssi);
+  void setWaterConfig(uint8_t mode, float heightCm, float capacityLiters, bool autoPump, uint8_t lowPct, uint8_t highPct);
+  bool setWaterMotor(bool on, const char* source = "WATER_GEAR");
+  uint8_t getWaterMode() const { return _waterMode; }
+  float getWaterPercent() const { return _waterPercent; }
+  float getWaterLiters() const { return _waterLiters; }
+  float getWaterDistanceCm() const { return _waterDistanceCm; }
+  bool isWaterSlaveOnline() const;
+  int getWaterSlaveRssi() const { return _waterSlaveRssi; }
+  bool isWaterMotorOn() const { return (_relayCount >= 3) && _relays[2].relayActive; }
+  bool isWaterAutoPump() const { return _waterAutoPump; }
+  uint8_t getWaterLowPct() const { return _waterLowPct; }
+  uint8_t getWaterHighPct() const { return _waterHighPct; }
+  float getWaterTankHeightCm() const { return _waterTankHeightCm; }
+  float getWaterTankCapacityL() const { return _waterTankCapacityL; }
+  const char* getWaterStatusStr() const;
+
+  // Relay 4: ESP32-CAM Live Recording Power
+  bool setCameraPower(bool on, const char* source = "CAM_CTRL");
+  bool isCameraPowerOn() const { return (_relayCount >= 4) && _relays[3].relayActive; }
+
   // Security Alert for Cloud, Firebase & All Phones
   bool hasPendingAlert() const { return _hasPendingAlert; }
   void clearPendingAlert() { _hasPendingAlert = false; }
@@ -278,6 +313,27 @@ private:
   uint32_t _minFreeHeap;
   unsigned long _wifiDownSinceMs;
   unsigned long _lowHeapSinceMs;
+
+  // D3 Motion Sensor & Relay 2 Gallery Light
+  bool _motionDetected;
+  bool _motionAutoLight;
+  bool _motionTriggeredRelay2;
+  uint16_t _motionHoldSec;
+  uint16_t _motionHoldRemSec;
+
+  // 1KL Water Tank (Wired D6/D7 Ultrasonic + Wireless Slave ESP)
+  uint8_t _waterMode;           // 0 = Wired Ultrasonic, 1 = Wireless Slave ESP
+  float _waterTankHeightCm;
+  float _waterTankCapacityL;
+  float _waterDistanceCm;
+  float _waterPercent;
+  float _waterLiters;
+  bool _waterAutoPump;
+  uint8_t _waterLowPct;
+  uint8_t _waterHighPct;
+  unsigned long _waterSlaveLastSeenMs;
+  int _waterSlaveRssi;
+  unsigned long _lastUltrasonicMs;
 
   void applyRelayHardware(int index, bool active);
   void transitionRelayTo(int index, SystemMode newMode);

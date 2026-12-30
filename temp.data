@@ -1,0 +1,18 @@
+** RTOS Esp
+Last updated on 19 dec
+
+1. In the app there where 2 big button of ota on/off so put into horizontal 
+2. Also inbetween i on the 2h extra time but can't seen into calendar📆 so fix this issue
+3.  Another thing was I used the 7h usage early like saturday night but still there is option to turn on your 7h & it was still in green permanently like I saw on Tuesday, so add another logic that I user turn on sat, sun or mon it will counted as the 7h timer & else other days it was counted as the extra time that was given
+4. Change the relay, get the box more shrink into pcb or smaller look then add the sensor like motion sensor to turn on the light near the vehicle
+5. Then also add another relay to turn on or off the water supply that was directly connected with the motor with gear to toggle directly
+6.  Also take another esp to communicate with wireless with to handle the water level & commands
+7.  Also generate the access token my the vercel server not by the esp because it can't be centralized when getting access to new user
+8. Also I want every pin to be used like, control the ola bike management, water tank + on/off + water status, galary outside light on/off by motion sensor, camera with esp for live recording, cloud connection live 
+
+
+
+** TIMER CLICK APPLICATION 
+1. Make the countdown timer where if the phone restart still it store into var last status & when again I open the app then it will start from there
+2. Also I want the apple like docking clock when it was in horizontal & in charging also, if not & do forcefully can be happen
+3. Also use the always ON screen to show the timer

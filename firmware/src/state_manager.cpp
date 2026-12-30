@@ -100,7 +100,24 @@ StateManager::StateManager() :
   _wdtRecoveries(0),
   _minFreeHeap(81920),
   _wifiDownSinceMs(0),
-  _lowHeapSinceMs(0)
+  _lowHeapSinceMs(0),
+  _motionDetected(false),
+  _motionAutoLight(true),
+  _motionTriggeredRelay2(false),
+  _motionHoldSec(MOTION_HOLD_SEC_DEF),
+  _motionHoldRemSec(0),
+  _waterMode(0),
+  _waterTankHeightCm(WATER_TANK_HEIGHT_CM),
+  _waterTankCapacityL(WATER_TANK_CAPACITY_L),
+  _waterDistanceCm(60.0f),
+  _waterPercent(50.0f),
+  _waterLiters(500.0f),
+  _waterAutoPump(false),
+  _waterLowPct(20),
+  _waterHighPct(95),
+  _waterSlaveLastSeenMs(0),
+  _waterSlaveRssi(0),
+  _lastUltrasonicMs(0)
 {
   _pendingUnsyncedAuthor[0] = '\0';
   strncpy(_timeSource, "WAIT_SYNC", sizeof(_timeSource) - 1);
@@ -114,9 +131,9 @@ StateManager::StateManager() :
   strncpy(_scheduleNote, ENABLE_LOCKDOWN_COOLDOWN ? "Waiting for Phone Date & Time Sync" : "Ready (Lockdown Disabled - ON/OFF Allowed)", sizeof(_scheduleNote) - 1);
   _scheduleNote[sizeof(_scheduleNote) - 1] = '\0';
 
-  // Initialize Primary Relay 1 (LOCKDOWN is commented/disabled by default so user can test/toggle freely)
+  // Initialize Primary Relay 1 (Ola EV Bike Management)
   _relays[0].id = 1;
-  strncpy(_relays[0].name, "Relay 1 (Main)", sizeof(_relays[0].name) - 1);
+  strncpy(_relays[0].name, "Ola EV Charger", sizeof(_relays[0].name) - 1);
   _relays[0].pin = PIN_RELAY;
   _relays[0].activeLevel = RELAY_ACTIVE_LEVEL;
   _relays[0].onHours = DEFAULT_ON_HOURS;
@@ -135,11 +152,43 @@ StateManager::StateManager() :
   _relays[0].totalOnSec = (uint32_t)(DEFAULT_ON_HOURS * 3600.0f);
   _relays[0].relayActive = false;
 
-  for (int i = 1; i < MAX_RELAYS; i++) {
-    _relays[i].id = (uint8_t)(i + 1);
-    _relays[i].pin = -1;
-    _relays[i].enabled = false;
-  }
+  // Relay 2 (D4/GPIO2): Gallery / Outside Light near Vehicle (D3 Motion Sensor + Manual)
+  _relays[1].id = 2;
+  strncpy(_relays[1].name, "Gallery Light (D3 PIR)", sizeof(_relays[1].name) - 1);
+  _relays[1].pin = PIN_RELAY_2;
+  _relays[1].activeLevel = RELAY_ACTIVE_LEVEL;
+  _relays[1].onHours = 12.0f;
+  _relays[1].lockoutDays = 0.0f;
+  _relays[1].enabled = true;
+  _relays[1].mode = MODE_IDLE;
+  _relays[1].totalOnSec = 43200UL;
+  _relays[1].relayActive = false;
+
+  // Relay 3 (D5/GPIO14): Water Supply Motor (Direct Gear Toggle + Tank Protection)
+  _relays[2].id = 3;
+  strncpy(_relays[2].name, "Water Motor (1KL Tank)", sizeof(_relays[2].name) - 1);
+  _relays[2].pin = PIN_RELAY_3;
+  _relays[2].activeLevel = RELAY_ACTIVE_LEVEL;
+  _relays[2].onHours = 4.0f;
+  _relays[2].lockoutDays = 0.0f;
+  _relays[2].enabled = true;
+  _relays[2].mode = MODE_IDLE;
+  _relays[2].totalOnSec = 14400UL;
+  _relays[2].relayActive = false;
+
+  // Relay 4 (D0/GPIO16): ESP32-CAM Live Recording Power / Aux
+  _relays[3].id = 4;
+  strncpy(_relays[3].name, "ESP Camera Power", sizeof(_relays[3].name) - 1);
+  _relays[3].pin = PIN_RELAY_4;
+  _relays[3].activeLevel = RELAY_ACTIVE_LEVEL;
+  _relays[3].onHours = 24.0f;
+  _relays[3].lockoutDays = 0.0f;
+  _relays[3].enabled = true;
+  _relays[3].mode = MODE_IDLE;
+  _relays[3].totalOnSec = 86400UL;
+  _relays[3].relayActive = false;
+
+  _relayCount = 4;
 }
 
 void StateManager::soundHazardAlarm(bool starting) {
@@ -380,8 +429,22 @@ void StateManager::begin() {
   pinMode(PIN_BUZZER, OUTPUT);
   digitalWrite(PIN_BUZZER, LOW);
 
-  // Initialize Touch Sensor
+  // Initialize Touch Sensor (D2) & PIR Motion Sensor (D3)
   pinMode(PIN_TOUCH, INPUT);
+  pinMode(PIN_MOTION, INPUT);
+
+  // Initialize 1KL Tank Ultrasonic Sensor (D6 TRIG / D7 ECHO)
+  pinMode(PIN_ULTRASONIC_TRIG, OUTPUT);
+  digitalWrite(PIN_ULTRASONIC_TRIG, LOW);
+  pinMode(PIN_ULTRASONIC_ECHO, INPUT);
+
+  // Ensure all configured relay output pins start in safe OFF state
+  for (int i = 0; i < MAX_RELAYS; i++) {
+    if (_relays[i].enabled && _relays[i].pin >= 0) {
+      pinMode(_relays[i].pin, OUTPUT);
+      digitalWrite(_relays[i].pin, (_relays[i].activeLevel == LOW) ? HIGH : LOW);
+    }
+  }
 
   // Restore saved Date/Time, Extra Time Bank & Sunday-to-Sunday Schedule targets from LittleFS
   ScheduleTimeStore sched;
@@ -1045,6 +1108,10 @@ bool StateManager::grantExtraTime(uint16_t minutes, const char* grantedBy, const
   formatLocalMonthYear(_currentEpoch, _tzOffsetSec, monthBuf, sizeof(monthBuf));
   String dateStr = getCurrentDateStr();
   storageDB.recordExtraTimeGrant(_currentEpoch, dateStr.c_str(), minutes, adminName, note, monthBuf);
+  if (_timeSynced && dateStr.length() >= 8 && dateStr[0] == '2') {
+    storageDB.recordDailyAccess(dateStr.c_str(), adminName, false, 0, false, addSec);
+    storageDB.saveCalendar();
+  }
 
   strncpy(_extraGrantedBy, adminName, sizeof(_extraGrantedBy) - 1);
   _extraGrantedBy[sizeof(_extraGrantedBy) - 1] = '\0';
@@ -1098,6 +1165,14 @@ bool StateManager::triggerExtraTime(const char* source) {
   applyRelayHardware(0, true);
   storageDB.recordCycleTriggered();
   recordAuthorActivity(source ? source : "USER", true);
+  if (_timeSynced) {
+    char ymdBuf[12];
+    formatLocalYmd(_currentEpoch, _tzOffsetSec, ymdBuf, sizeof(ymdBuf));
+    if (ymdBuf[0] == '2') {
+      storageDB.recordDailyAccess(ymdBuf, source ? source : "USER", false, 0, false, 1);
+      storageDB.saveCalendar();
+    }
+  }
 
   _telemetryDirty = true;
   snprintf(_scheduleNote, sizeof(_scheduleNote), "Extra Time ON (%s): %.1fh left", source ? source : "USER", _extraTimeRemainingSec / 3600.0f);
@@ -1466,7 +1541,7 @@ void StateManager::tickOneSecond() {
     }
   }
 
-  // Weekly 7h quota (usable any day Sun-Sat) + Used-Only Extra/Over-Usage counter + Daily Calendar runtime
+  // Weekly 7h quota (Sat, Sun, Mon = 7h Timer; Tue-Fri = Extra Time only) + Daily Calendar runtime
   if (_relayCount > 0 && _relays[0].mode == MODE_RELAY_ON && _relays[0].relayActive && _isExtraTimeSession) {
     _weeklyExtraUsedSec++;
     _weeklyExtraMinutes = (_weeklyExtraUsedSec + 30UL) / 60UL;
@@ -1477,13 +1552,13 @@ void StateManager::tickOneSecond() {
     struct tm tmVal;
     gmtime_r(&localT, &tmVal);
     uint32_t secIntoToday = (uint32_t)(tmVal.tm_hour * 3600 + tmVal.tm_min * 60 + tmVal.tm_sec);
-    uint32_t weekSunStart = (uint32_t)_currentEpoch - secIntoToday - (uint32_t)(tmVal.tm_wday * 86400UL);
-    if (_sundayWindowEpoch == 0 || weekSunStart > _sundayWindowEpoch + 3600UL) {
-      _sundayWindowEpoch = weekSunStart;
-      // Reconstruct current week usage from persistent DailyCalendar entries (>= this Sunday's YYYY-MM-DD)
-      // so e.g. Monday 41m logged earlier always yields 7h - 41m = 6h 19m Bank Left cleanly!
+    // Weekly window starts Saturday 00:00 so Sat, Sun, Mon share the 7h weekly quota
+    int daysSinceSat = (tmVal.tm_wday + 1) % 7;
+    uint32_t weekSatStart = (uint32_t)_currentEpoch - secIntoToday - (uint32_t)(daysSinceSat * 86400UL);
+    if (_sundayWindowEpoch == 0 || weekSatStart > _sundayWindowEpoch + 3600UL) {
+      _sundayWindowEpoch = weekSatStart;
       char sunYmd[12];
-      formatLocalYmd(weekSunStart, _tzOffsetSec, sunYmd, sizeof(sunYmd));
+      formatLocalYmd(weekSatStart, _tzOffsetSec, sunYmd, sizeof(sunYmd));
       uint32_t calWeekSec = 0;
       uint32_t calWeekOver = 0;
       int calCnt = storageDB.getCalendarCount();
@@ -1500,37 +1575,57 @@ void StateManager::tickOneSecond() {
       _sundayPendingExt = (_sundayChargedSec > getWeeklyQuotaSec());
       _telemetryDirty = true;
     } else {
-      // Ensure weekly counter never lags behind today's recorded calendar seconds
       uint32_t todaySec = getTodayChargedSec();
       if (todaySec > _sundayChargedSec) {
         _sundayChargedSec = todaySec;
       }
     }
     if (_relays[0].mode == MODE_RELAY_ON && _relays[0].relayActive) {
-      _sundayChargedSec++;
-      bool overNow = (_sundayChargedSec > getWeeklyQuotaSec());
-      if (overNow) {
-        if (!_sundayPendingExt) {
-          _sundayPendingExt = true;
-          addSystemLog("OVER_USAGE", "Weekly 7.0h quota exceeded -> Over-Usage Red Alert active");
-          _telemetryDirty = true;
-        }
-        if (!_isExtraTimeSession) {
-          _weeklyExtraUsedSec++;
-          _weeklyExtraMinutes = (_weeklyExtraUsedSec + 30UL) / 60UL;
-          storageDB.recordExtraUsedSecond();
-        }
+      bool is7hDay = isSevenHourWindowDay(tmVal.tm_wday);
+      if (is7hDay && !_isExtraTimeSession) {
+        _sundayChargedSec++;
+      } else if (!is7hDay && !_isExtraTimeSession) {
+        // Tue-Fri: any Relay 1 usage is counted as Extra Time
+        _isExtraTimeSession = true;
+      }
+      bool overNow = (_sundayChargedSec > getWeeklyQuotaSec()) || _isExtraTimeSession;
+      if (_sundayChargedSec > getWeeklyQuotaSec() && !_sundayPendingExt) {
+        _sundayPendingExt = true;
+        addSystemLog("OVER_USAGE", "Weekly 7.0h quota exceeded -> Over-Usage Red Alert active");
+        _telemetryDirty = true;
+      }
+      if (overNow && !_isExtraTimeSession) {
+        _weeklyExtraUsedSec++;
+        _weeklyExtraMinutes = (_weeklyExtraUsedSec + 30UL) / 60UL;
+        storageDB.recordExtraUsedSecond();
       }
       char ymdBuf[12];
       formatLocalYmd(_currentEpoch, _tzOffsetSec, ymdBuf, sizeof(ymdBuf));
       if (ymdBuf[0] == '2') {
-        storageDB.recordDailyAccess(ymdBuf, nullptr, false, 1, overNow);
+        storageDB.recordDailyAccess(ymdBuf, nullptr, false, 1, (_sundayChargedSec > getWeeklyQuotaSec()), _isExtraTimeSession ? 1 : 0);
       }
       if ((_uptimeSeconds % 60) == 0) {
         storageDB.saveCalendar();
         storageDB.flushAnalyticsNow();
       }
     }
+  }
+
+  // D3 PIR Motion Sensor Auto-Off Hold Timer for Relay 2 (Gallery Outside Light)
+  if (_motionAutoLight && _motionTriggeredRelay2 && _relayCount >= 2 && _relays[1].relayActive) {
+    if (!_motionDetected && _motionHoldRemSec > 0) {
+      _motionHoldRemSec--;
+      if (_motionHoldRemSec == 0) {
+        _motionTriggeredRelay2 = false;
+        transitionRelayTo(1, MODE_IDLE);
+        addSystemLog("MOTION_OFF", "D3 Motion hold expired -> Relay 2 Gallery Light OFF");
+      }
+    }
+  }
+
+  // 1KL Water Tank Wired Ultrasonic sampling every 5 seconds
+  if (_waterMode == 0 && (_uptimeSeconds % 5) == 0) {
+    sampleWaterUltrasonic();
   }
 
   for (int i = 0; i < _relayCount; i++) {
@@ -2275,6 +2370,39 @@ String StateManager::getStatusJson(const char* currentUsername, const char* user
   wdtObj["minHeap"] = _minFreeHeap;
   wdtObj["resetReason"] = ESP.getResetReason();
 
+  doc["sevenHourAvailableToday"] = is7hAvailableToday();
+  {
+    time_t lt = (time_t)(_currentEpoch + _tzOffsetSec);
+    struct tm tmv;
+    gmtime_r(&lt, &tmv);
+    doc["sevenHourWindowOpen"] = _timeSynced ? isSevenHourWindowDay(tmv.tm_wday) : true;
+  }
+
+  JsonObject wtObj = doc.createNestedObject("waterTank");
+  wtObj["mode"] = (_waterMode == 1) ? "wireless" : "wired";
+  wtObj["distanceCm"] = serialized(String(_waterDistanceCm, 1));
+  wtObj["percent"] = serialized(String(_waterPercent, 1));
+  wtObj["liters"] = serialized(String(_waterLiters, 0));
+  wtObj["capacityLiters"] = serialized(String(_waterTankCapacityL, 0));
+  wtObj["tankHeightCm"] = serialized(String(_waterTankHeightCm, 0));
+  wtObj["status"] = getWaterStatusStr();
+  wtObj["motorOn"] = isWaterMotorOn();
+  wtObj["autoPump"] = _waterAutoPump;
+  wtObj["lowPct"] = _waterLowPct;
+  wtObj["highPct"] = _waterHighPct;
+  wtObj["slaveOnline"] = isWaterSlaveOnline();
+  wtObj["slaveRssi"] = _waterSlaveRssi;
+
+  JsonObject mlObj = doc.createNestedObject("motionLight");
+  mlObj["motionDetected"] = _motionDetected;
+  mlObj["autoLight"] = _motionAutoLight;
+  mlObj["relay2Active"] = (_relayCount >= 2) ? _relays[1].relayActive : false;
+  mlObj["holdSec"] = _motionHoldSec;
+  mlObj["holdRemainingSec"] = _motionHoldRemSec;
+
+  JsonObject camObj = doc.createNestedObject("camera");
+  camObj["powerOn"] = isCameraPowerOn();
+
   // Multi-Relay array with dedicated pins and separate countdowns
   JsonArray relaysArr = doc.createNestedArray("relays");
   for (int i = 0; i < _relayCount; i++) {
@@ -2415,6 +2543,7 @@ String StateManager::getStatusJson(const char* currentUsername, const char* user
       cObj["s"] = ce->runSeconds;
       cObj["c"] = ce->cycles;
       cObj["o"] = ce->overSec;
+      cObj["e"] = ce->extraSec;
       cObj["la"] = ce->lastAuthor;
       cObj["a"] = ce->authors;
     }
@@ -2551,6 +2680,23 @@ String StateManager::getCloudStatusJson(bool includeUsers) {
   wdtObj["recoveries"] = _wdtRecoveries;
   wdtObj["minHeap"] = _minFreeHeap;
 
+  doc["sevenHourAvailableToday"] = is7hAvailableToday();
+  JsonObject wtObj = doc.createNestedObject("waterTank");
+  wtObj["mode"] = (_waterMode == 1) ? "wireless" : "wired";
+  wtObj["percent"] = serialized(String(_waterPercent, 1));
+  wtObj["liters"] = serialized(String(_waterLiters, 0));
+  wtObj["status"] = getWaterStatusStr();
+  wtObj["motorOn"] = isWaterMotorOn();
+  wtObj["slaveOnline"] = isWaterSlaveOnline();
+
+  JsonObject mlObj = doc.createNestedObject("motionLight");
+  mlObj["motionDetected"] = _motionDetected;
+  mlObj["relay2Active"] = (_relayCount >= 2) ? _relays[1].relayActive : false;
+  mlObj["autoLight"] = _motionAutoLight;
+
+  JsonObject camObj = doc.createNestedObject("camera");
+  camObj["powerOn"] = isCameraPowerOn();
+
   JsonArray relaysArr = doc.createNestedArray("relays");
   for (int i = 0; i < _relayCount; i++) {
     if (!_relays[i].enabled) continue;
@@ -2611,4 +2757,156 @@ String StateManager::getCloudStatusJson(bool includeUsers) {
   output.reserve(includeUsers ? 1200 : 960);
   serializeJson(doc, output);
   return output;
+}
+
+bool StateManager::is7hAvailableToday() const {
+  if (getPendingSundaySec() <= 60UL) return false;
+  if (!_timeSynced) return true;
+  time_t localT = (time_t)(_currentEpoch + _tzOffsetSec);
+  struct tm tmVal;
+  gmtime_r(&localT, &tmVal);
+  return isSevenHourWindowDay(tmVal.tm_wday);
+}
+
+void StateManager::handleMotionSensor() {
+  bool detected = (digitalRead(PIN_MOTION) == MOTION_ACTIVE_LEVEL);
+  if (detected && !_motionDetected) {
+    _motionDetected = true;
+    _telemetryDirty = true;
+    if (_motionAutoLight && _relayCount >= 2) {
+      _motionHoldRemSec = _motionHoldSec;
+      if (!_relays[1].relayActive) {
+        _motionTriggeredRelay2 = true;
+        transitionRelayTo(1, MODE_RELAY_ON);
+        addSystemLog("MOTION_D3", "D3 Motion detected -> Relay 2 Gallery Light ON");
+      }
+    }
+  } else if (detected && _motionDetected) {
+    if (_motionAutoLight && _relays[1].relayActive) {
+      _motionHoldRemSec = _motionHoldSec;
+    }
+  } else if (!detected && _motionDetected) {
+    _motionDetected = false;
+    _telemetryDirty = true;
+  }
+}
+
+void StateManager::setMotionConfig(bool autoLight, uint16_t holdSec) {
+  _motionAutoLight = autoLight;
+  _motionHoldSec = (holdSec < 10) ? 10 : ((holdSec > 3600) ? 3600 : holdSec);
+  _telemetryDirty = true;
+  addSystemLog("MOTION_CFG", (String("Motion AutoLight=") + (autoLight ? "ON" : "OFF") + " Hold=" + _motionHoldSec + "s").c_str());
+}
+
+void StateManager::sampleWaterUltrasonic() {
+  if (_waterMode != 0) return;
+  digitalWrite(PIN_ULTRASONIC_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(PIN_ULTRASONIC_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(PIN_ULTRASONIC_TRIG, LOW);
+
+  unsigned long dur = pulseIn(PIN_ULTRASONIC_ECHO, HIGH, 22000UL);
+  if (dur == 0) return;
+  float distCm = (dur * 0.0343f) * 0.5f;
+  if (distCm < 2.0f || distCm > 400.0f) return;
+
+  _waterDistanceCm = distCm;
+  float usableDepth = (_waterTankHeightCm > WATER_TANK_FULL_CM) ? (_waterTankHeightCm - WATER_TANK_FULL_CM) : 100.0f;
+  float waterDepth = _waterTankHeightCm - distCm;
+  float pct = (waterDepth / usableDepth) * 100.0f;
+  if (pct < 0.0f) pct = 0.0f;
+  if (pct > 100.0f) pct = 100.0f;
+  _waterPercent = pct;
+  _waterLiters = (_waterTankCapacityL * pct) / 100.0f;
+
+  if (_waterAutoPump) {
+    if (pct <= (float)_waterLowPct && !isWaterMotorOn()) {
+      setWaterMotor(true, "AUTO_PUMP_LOW");
+    } else if (pct >= (float)_waterHighPct && isWaterMotorOn()) {
+      setWaterMotor(false, "AUTO_PUMP_FULL");
+    }
+  }
+}
+
+void StateManager::updateWaterFromSlave(float distanceCm, float levelPct, float liters, int rssi) {
+  _waterSlaveLastSeenMs = millis();
+  _waterSlaveRssi = rssi;
+  if (_waterMode == 1) {
+    _waterDistanceCm = distanceCm;
+    if (levelPct >= 0.0f && levelPct <= 100.0f) {
+      _waterPercent = levelPct;
+    } else {
+      float usableDepth = (_waterTankHeightCm > WATER_TANK_FULL_CM) ? (_waterTankHeightCm - WATER_TANK_FULL_CM) : 100.0f;
+      float pct = ((_waterTankHeightCm - distanceCm) / usableDepth) * 100.0f;
+      _waterPercent = (pct < 0.0f) ? 0.0f : ((pct > 100.0f) ? 100.0f : pct);
+    }
+    _waterLiters = (liters > 0.0f) ? liters : ((_waterTankCapacityL * _waterPercent) / 100.0f);
+    _telemetryDirty = true;
+
+    if (_waterAutoPump) {
+      if (_waterPercent <= (float)_waterLowPct && !isWaterMotorOn()) {
+        setWaterMotor(true, "SLAVE_AUTO_LOW");
+      } else if (_waterPercent >= (float)_waterHighPct && isWaterMotorOn()) {
+        setWaterMotor(false, "SLAVE_AUTO_FULL");
+      }
+    }
+  }
+}
+
+void StateManager::setWaterConfig(uint8_t mode, float heightCm, float capacityLiters, bool autoPump, uint8_t lowPct, uint8_t highPct) {
+  _waterMode = (mode == 1) ? 1 : 0;
+  if (heightCm >= 20.0f && heightCm <= 500.0f) _waterTankHeightCm = heightCm;
+  if (capacityLiters >= 50.0f && capacityLiters <= 50000.0f) _waterTankCapacityL = capacityLiters;
+  _waterAutoPump = autoPump;
+  _waterLowPct = (lowPct <= 50) ? lowPct : 20;
+  _waterHighPct = (highPct >= 55 && highPct <= 100) ? highPct : 95;
+  _telemetryDirty = true;
+  addSystemLog("WATER_CFG", (String("Tank Mode=") + (_waterMode == 1 ? "WIRELESS_ESP" : "WIRED_D6D7") + " Cap=" + (int)_waterTankCapacityL + "L").c_str());
+}
+
+bool StateManager::setWaterMotor(bool on, const char* source) {
+  if (_relayCount < 3) return false;
+  if (on) {
+    if (!_relays[2].relayActive) {
+      transitionRelayTo(2, MODE_RELAY_ON);
+      addSystemLog("WATER_ON", (String("Relay 3 Water Motor ON (") + (source ? source : "APP") + ")").c_str());
+    }
+  } else {
+    if (_relays[2].relayActive || _relays[2].mode == MODE_RELAY_ON) {
+      transitionRelayTo(2, MODE_IDLE);
+      addSystemLog("WATER_OFF", (String("Relay 3 Water Motor OFF (") + (source ? source : "APP") + ")").c_str());
+    }
+  }
+  _telemetryDirty = true;
+  return true;
+}
+
+bool StateManager::isWaterSlaveOnline() const {
+  if (_waterSlaveLastSeenMs == 0) return false;
+  return (millis() - _waterSlaveLastSeenMs) < 30000UL;
+}
+
+const char* StateManager::getWaterStatusStr() const {
+  if (_waterPercent <= 15.0f) return "EMPTY / CRITICAL";
+  if (_waterPercent <= 30.0f) return "LOW";
+  if (_waterPercent >= 90.0f) return "FULL";
+  return "NORMAL";
+}
+
+bool StateManager::setCameraPower(bool on, const char* source) {
+  if (_relayCount < 4) return false;
+  if (on) {
+    if (!_relays[3].relayActive) {
+      transitionRelayTo(3, MODE_RELAY_ON);
+      addSystemLog("CAM_ON", (String("Relay 4 Camera Power ON (") + (source ? source : "APP") + ")").c_str());
+    }
+  } else {
+    if (_relays[3].relayActive || _relays[3].mode == MODE_RELAY_ON) {
+      transitionRelayTo(3, MODE_IDLE);
+      addSystemLog("CAM_OFF", (String("Relay 4 Camera Power OFF (") + (source ? source : "APP") + ")").c_str());
+    }
+  }
+  _telemetryDirty = true;
+  return true;
 }
