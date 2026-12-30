@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/", "destination": "/web_app/home.html" },
+    { "source": "/home", "destination": "/web_app/home.html" },
+    { "source": "/home.html", "destination": "/web_app/home.html" },
+    { "source": "/home.css", "destination": "/web_app/home.css" },
+    { "source": "/app", "destination": "/web_app/index.html" },
+    { "source": "/app.html", "destination": "/web_app/index.html" },
+    { "source": "/login", "destination": "/web_app/index.html" },
+    { "source": "/dashboard", "destination": "/web_app/index.html" },
+    { "source": "/index.html", "destination": "/web_app/index.html" },
+    { "source": "/install", "destination": "/web_app/install.html" },
+    { "source": "/install.html", "destination": "/web_app/install.html" },
+    { "source": "/altstore-source.json", "destination": "/web_app/altstore-source.json" },
+    { "source": "/app.js", "destination": "/web_app/app.js" },
+    { "source": "/style.css", "destination": "/web_app/style.css" },
+    { "source": "/manifest.webmanifest", "destination": "/web_app/manifest.webmanifest" },
+    { "source": "/sw.js", "destination": "/web_app/sw.js" },
+    { "source": "/apple-touch-icon.png", "destination": "/web_app/apple-touch-icon.png" },
+    { "source": "/icon-512.png", "destination": "/web_app/icon-512.png" }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET,POST,PUT,PATCH,OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type,Authorization,CF-Access-Client-Id,CF-Access-Client-Secret,X-CyberRelay-Token,X-Forwarded-For,X-Requested-With,Accept" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}

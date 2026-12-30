@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.cyberrelay.app"
+    android:versionCode="9"
+    android:versionName="4.1.9 (2026-12-14 17:55)">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="CyberRelay RTOS"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 4x4 Home Screen App Widget -->
+        <receiver
+            android:name=".CyberRelayWidgetProvider"
+            android:exported="true"
+            android:label="CyberRelay 4x4 Widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.cyberrelay.app.ACTION_WIDGET_SYNC" />
+                <action android:name="com.cyberrelay.app.ACTION_WIDGET_TOUCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cyber_4x4_info" />
+        </receiver>
+
+        <!-- Compact 1x2 Timer Pill Home Screen Widget -->
+        <receiver
+            android:name=".CyberRelayCompactWidgetProvider"
+            android:exported="true"
+            android:label="CyberRelay 1x2 Timer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.cyberrelay.app.ACTION_COMPACT_SYNC" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cyber_1x2_info" />
+        </receiver>
+
+        <!-- 1x1 Start/Stop Relay Power Switch Home Screen Widget -->
+        <receiver
+            android:name=".CyberRelayPowerWidgetProvider"
+            android:exported="true"
+            android:label="CyberRelay 1x1 Power Switch">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.cyberrelay.app.ACTION_POWER_TOGGLE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cyber_1x1_power_info" />
+        </receiver>
+
+        <!-- 2x2 Stored ESP Consumption & Load Meter Widget -->
+        <receiver
+            android:name=".CyberRelayMeterWidgetProvider"
+            android:exported="true"
+            android:label="CyberRelay 2x2 Energy Meter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.cyberrelay.app.ACTION_METER_SYNC" />
+                <action android:name="com.cyberrelay.app.ACTION_METER_TOGGLE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cyber_2x2_meter_info" />
+        </receiver>
+
+        <!-- Background Push Alert & Widget Refresh Job (runs even when app closed) -->
+        <service
+            android:name=".CyberAlertJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
+        <provider
+            android:name=".ApkUpdateProvider"
+            android:authorities="com.cyberrelay.app.apkprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+
+</manifest>
